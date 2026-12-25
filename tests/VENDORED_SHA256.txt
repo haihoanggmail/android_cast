@@ -1,0 +1,2 @@
+18ae399f81182bc9de916e9c77b195df20cc58d6f2d55a62b085a299f1bf1780  app/src/main/assets/viewer/vendor/qrcode.js
+8d8064c1636fdaef7189dd9055c7d59950a8940a12f2293956446ec3c109fd82  app/libs/zxing-core-3.5.3.jar

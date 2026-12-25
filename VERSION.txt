@@ -1,0 +1,4 @@
+HACHIHI Cast v1.0.1
+VersionCode: 101
+Date: 2026-12-25
+Edition: Offline Assets / LAN POC

@@ -1,0 +1,30 @@
+name: Build Android Test APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - run: chmod +x gradlew && ./gradlew :app:assembleDebug --no-daemon
+      - run: |
+          mkdir -p /tmp/gate
+          javac -d /tmp/gate app/src/main/java/com/hachihi/cast/SessionGate.java tests/SessionGateTest.java
+          java -cp /tmp/gate com.hachihi.cast.SessionGateTest
+          node --check app/src/main/assets/viewer/app.js
+          node --check app/src/main/assets/viewer/vendor/qrcode.js
+          sha256sum -c tests/VENDORED_SHA256.txt
+          javac -cp app/libs/zxing-core-3.5.3.jar -d /tmp/gate app/src/main/java/com/hachihi/cast/LanQr.java tests/LanQrTest.java
+          java -cp /tmp/gate:app/libs/zxing-core-3.5.3.jar com.hachihi.cast.LanQrTest
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HACHIHI-Cast-Test-APK
+          path: app/build/outputs/apk/debug/app-debug.apk

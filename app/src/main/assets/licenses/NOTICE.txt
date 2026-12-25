@@ -1,0 +1,6 @@
+HACHIHI Cast 1.0.1 test build uses:
+- WebRTC SDK for Android (io.github.webrtc-sdk:android:150.7871.10), upstream WebRTC BSD-style license and patent grant. https://github.com/webrtc-sdk/android and https://webrtc.googlesource.com/src/
+- NanoHTTPD 2.3.1, BSD license. https://github.com/NanoHttpd/nanohttpd
+Upstream license files accompany this build. WebRTC bundles native third-party components; review full third-party notices and obligations for the selected binary before public distribution.
+- qrcode-generator 1.4.4, copyright Kazuhiko Arase, MIT license. Bundled unchanged in viewer/vendor/qrcode.js.
+- ZXing Core 3.5.3, copyright ZXing authors, Apache License 2.0. Vendored JAR app/libs/zxing-core-3.5.3.jar; no runtime dependency download.

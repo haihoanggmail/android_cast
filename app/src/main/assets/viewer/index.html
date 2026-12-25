@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark"><meta name="referrer" content="no-referrer">
+<title>HACHIHI Cast</title>
+<link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css">
+<script defer src="/vendor/qrcode.js"></script>
+<script defer src="/app.js"></script>
+</head>
+<body>
+<header class="bar">
+  <div class="brand"><img src="/icon.svg" alt="" width="42" height="42"><div><strong>HACHIHI Cast</strong><small data-i="subtitle">Nhận màn hình điện thoại qua LAN</small></div></div>
+  <div class="toolbar"><button id="language" class="secondary" aria-label="Language">EN</button><button id="theme" class="secondary" aria-label="Giao diện">☾</button><button id="help" class="secondary" data-i="help">Hướng dẫn</button></div>
+</header>
+<main>
+  <section class="intro"><div><h1 data-i="title">Chiếu điện thoại lên máy tính</h1><p data-i="intro">Mở HACHIHI Cast trên điện thoại, bắt đầu chia sẻ và nhập PIN.</p></div><span class="connection" id="connection" role="status" data-state="idle">Đang kiểm tra…</span></section>
+  <div class="layout">
+    <section class="stage-card">
+      <div class="stage-top"><span data-i="preview">Màn hình trực tiếp</span><div class="toolbar"><button id="fit" class="ghost" data-i="fit">Vừa khung</button><button class="ghost" id="fullscreen" data-i="full">Toàn màn hình</button></div></div>
+      <div class="stage" id="stage">
+        <video id="video" autoplay playsinline muted></video>
+        <div id="empty" class="empty"><img src="/icon.svg" width="76" height="76" alt=""><h2 data-i="waitingTitle">Chờ màn hình điện thoại</h2><p id="emptyText" data-i="waitingCopy">Nhập PIN hiển thị trong ứng dụng Android.</p></div>
+      </div>
+      <div class="metrics">
+        <div><small data-i="resolution">Độ phân giải</small><strong id="resolution">—</strong></div>
+        <div><small>FPS</small><strong id="fps">—</strong></div>
+        <div><small>Bitrate</small><strong id="bitrate">—</strong></div>
+        <div><small data-i="jitter">Jitter</small><strong id="jitter">—</strong></div>
+      </div>
+    </section>
+    <aside class="side">
+      <section class="panel">
+        <h2 data-i="connectTitle">Kết nối điện thoại</h2>
+        <p data-i="pinHint">PIN gồm 6 số, chỉ có hiệu lực trong phiên hiện tại.</p>
+        <form id="pairForm">
+          <label for="pin" data-i="pinLabel">PIN chia sẻ</label>
+          <input id="pin" name="pin" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="off" placeholder="000000" required>
+          <button class="primary" id="connect" type="submit" data-i="connect">Kết nối</button>
+        </form>
+        <button class="secondary wide" id="disconnect" disabled data-i="disconnect">Ngắt kết nối</button>
+        <div class="message" id="message" aria-live="polite"></div>
+        <button type="button" class="secondary wide" id="showQr" data-i="showQr">Mã QR địa chỉ LAN</button>
+      </section>
+      <section class="panel compact"><h2 data-i="quick">Kết nối nhanh</h2>
+        <ol><li data-i="step1">Cùng một mạng Wi-Fi/LAN.</li><li data-i="step2">Bật chia sẻ trong app Android.</li><li data-i="step3">Nhập PIN, màn hình sẽ xuất hiện.</li></ol>
+        <p class="note" data-i="trusted">Chỉ dùng mạng tin cậy. PIN và ghép nối HTTP chưa được mã hóa.</p>
+      </section>
+    </aside>
+  </div>
+  <footer><span>HACHIHI Cast 1.0.1 · <span data-i="free">Miễn phí · Không quảng cáo</span></span><nav><button id="about" class="link" data-i="about">Giới thiệu</button><button id="terms" class="link" data-i="terms">Điều khoản</button><button type="button" id="feedback" class="link" data-i="feedback">Góp ý</button></nav></footer>
+</main>
+<dialog id="dialog"><h2 id="dialogTitle"></h2><p id="dialogText"></p><form method="dialog"><button class="primary" data-i="close">Đóng</button></form></dialog>
+<dialog id="qrDialog">
+  <h2 data-i="qrTitle">Mở địa chỉ LAN bằng QR</h2>
+  <div id="qrCanvas" class="qr-frame" aria-live="polite"></div>
+  <p id="qrAddress" class="qr-address"></p>
+  <p class="qr-note" data-i="qrNote">Quét bằng thiết bị xem khác cùng mạng LAN. QR chỉ chứa URL, vẫn cần PIN.</p>
+  <form method="dialog"><button class="primary" data-i="close">Đóng</button></form>
+</dialog>
+<dialog id="feedbackDialog">
+  <h2 data-i="feedback">Góp ý</h2>
+  <p data-i="feedbackNote">Ghi nội dung và tải báo cáo cục bộ. Không tự động gửi dữ liệu ra ngoài.</p>
+  <label for="feedbackText" data-i="feedbackLabel">Nội dung góp ý</label>
+  <textarea id="feedbackText" rows="5" maxlength="4000"></textarea>
+  <p id="feedbackStatus" aria-live="polite"></p>
+  <div class="feedback-actions">
+    <button type="button" class="secondary" id="saveFeedback" data-i="saveFeedback">Tải báo lỗi (.txt)</button>
+    <button type="button" class="secondary" id="onlineFeedback" data-i="onlineFeedback">Mở form online (tùy chọn)</button>
+    <button type="button" class="primary" id="closeFeedback" data-i="close">Đóng</button>
+  </div>
+</dialog>
+</body>
+</html>

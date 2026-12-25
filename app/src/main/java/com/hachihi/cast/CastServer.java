@@ -1,0 +1,104 @@
+package com.hachihi.cast;
+
+import android.content.Context;
+import android.os.SystemClock;
+import fi.iki.elonen.NanoHTTPD;
+import org.json.JSONObject;
+import java.io.*;
+import java.net.InetAddress;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+
+final class CastServer extends NanoHTTPD {
+    private final PeerEngine engine;
+    private final Lan.Address lan;
+    private final String origin, host;
+    private final Map<String,byte[]> assets=new HashMap<>();
+    private final Map<String,String> mimes=new HashMap<>();
+    private final SessionGate gate=new SessionGate();
+    private volatile boolean closed;
+    CastServer(Context context,Lan.Address lan,int port,PeerEngine engine) throws IOException{
+        super(lan.host(),port);
+        this.engine=engine;this.lan=lan;
+        host=lan.host()+":"+port;origin="http://"+host;
+        load(context,"/","index.html","text/html; charset=utf-8");
+        load(context,"/app.js","app.js","text/javascript; charset=utf-8");
+        load(context,"/vendor/qrcode.js","vendor/qrcode.js","text/javascript; charset=utf-8");
+        load(context,"/style.css","style.css","text/css; charset=utf-8");
+        load(context,"/icon.svg","icon.svg","image/svg+xml");
+    }
+    private void load(Context c,String path,String filename,String mime)throws IOException{
+        try(InputStream in=c.getAssets().open("viewer/"+filename);ByteArrayOutputStream out=new ByteArrayOutputStream()){
+            byte[] b=new byte[4096];int n;while((n=in.read(b))!=-1)out.write(b,0,n);
+            assets.put(path,out.toByteArray());mimes.put(path,mime);
+        }
+    }
+    String pin(){return gate.pin;}
+    String url(){return origin;}
+    boolean occupied(){return gate.occupied();}
+    void tick(){String token=gate.expire(SystemClock.elapsedRealtime());if(token!=null)engine.disconnect(token);}
+    private Response secure(Response r){
+        r.addHeader("Cache-Control","no-store");
+        r.addHeader("X-Content-Type-Options","nosniff");
+        r.addHeader("X-Frame-Options","DENY");
+        r.addHeader("Referrer-Policy","no-referrer");
+        r.addHeader("Content-Security-Policy","default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; media-src 'self' blob:; font-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
+        return r;
+    }
+    private Response json(int code,String error){
+        JSONObject obj=new JSONObject();try{if(error!=null)obj.put("error",error);else obj.put("ok",true);}catch(Exception ignored){}
+        return data(code,obj);
+    }
+    private Response data(int code,JSONObject obj){
+        Response.Status status=Response.Status.lookup(code);
+        return secure(newFixedLengthResponse(status==null?Response.Status.INTERNAL_ERROR:status,"application/json; charset=utf-8",obj.toString()));
+    }
+    @Override public Response serve(IHTTPSession s){
+        try{
+            if(closed)return json(503,"closed");
+            if(!lan.contains(InetAddress.getByName(s.getRemoteIpAddress())))return json(403,"lan_only");
+            Map<String,String> h=s.getHeaders();
+            if(!host.equals(h.get("host")))return json(403,"invalid_host");
+            if(s.getMethod()==Method.GET){
+                byte[] bytes=assets.get(s.getUri());
+                if(bytes!=null)return secure(newFixedLengthResponse(Response.Status.OK,mimes.get(s.getUri()),new ByteArrayInputStream(bytes),bytes.length));
+                if("/api/status".equals(s.getUri()))return data(200,new JSONObject().put("ready",true).put("occupied",gate.occupied()).put("version","1.0.1"));
+                return json(404,"not_found");
+            }
+            if(s.getMethod()!=Method.POST)return json(405,"method");
+            if(!origin.equals(h.get("origin")))return json(403,"origin");
+            String ct=h.get("content-type");
+            if(ct==null||!ct.startsWith("application/json")||h.containsKey("transfer-encoding"))return json(400,"content_type");
+            int length=Integer.parseInt(h.getOrDefault("content-length","0"));
+            if(length<2||length>100_000)return json(400,"request_size");
+            Map<String,String> files=new HashMap<>();s.parseBody(files);
+            JSONObject body=new JSONObject(files.getOrDefault("postData","{}"));
+            long now=SystemClock.elapsedRealtime();
+            if("/api/offer".equals(s.getUri())){
+                String pin=body.optString("pin"), offer=body.optString("sdp");
+                if(!pin.matches("[0-9]{6}")||offer.length()<20||offer.length()>90_000||!offer.startsWith("v=0"))return json(400,"bad_offer");
+                SessionGate.Pair pair=gate.pair(pin,now);
+                if(pair.status!=200)return json(pair.status,pair.status==409?"busy":pair.status==429?"rate_limit":"pin");
+                try{
+                    String answer=engine.answer(pair.token,Lan.localOffer(offer,lan));
+                    if(closed||!gate.touch(pair.token,SystemClock.elapsedRealtime()))throw new IllegalStateException("Lease expired");
+                    return data(200,new JSONObject().put("type","answer").put("sdp",answer).put("token",pair.token));
+                }catch(Exception e){
+                    gate.release(pair.token);engine.disconnect(pair.token);
+                    return json(503,"negotiation");
+                }
+            }
+            String token=body.optString("token");
+            if("/api/heartbeat".equals(s.getUri())){
+                if(!gate.touch(token,now))return json(401,"expired");
+                return data(200,new JSONObject().put("ok",true).put("state",engine.state));
+            }
+            if("/api/leave".equals(s.getUri())){
+                if(gate.release(token))engine.disconnect(token);
+                return json(200,null);
+            }
+            return json(404,"not_found");
+        }catch(Exception e){return json(400,"invalid_request");}
+    }
+    @Override public void stop(){closed=true;super.stop();}
+}
