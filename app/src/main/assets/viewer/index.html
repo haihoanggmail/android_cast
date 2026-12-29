@@ -98,7 +98,7 @@
       </section>
     </aside>
   </div>
-  <footer><span>HACHIHI Cast 1.0.1 · <span data-i="free">Miễn phí · Không quảng cáo</span></span><nav><button id="about" class="link" data-i="about">Giới thiệu</button><button id="terms" class="link" data-i="terms">Điều khoản</button><button type="button" id="feedback" class="link" data-i="feedback">Góp ý</button></nav></footer>
+  <footer><span>HACHIHI Cast 1.0.1 · <span data-i="free">Miễn phí · Không quảng cáo</span></span><nav><button id="about" class="link" data-i="about">Giới thiệu</button><button id="terms" class="link" data-i="terms">Điều khoản</button><a id="feedback" class="link" href="https://forms.gle/rEjPPTjshTdaqXBBA" target="_blank" rel="noopener noreferrer" data-i="feedback">Phản hồi</a></nav></footer>
 </main>
 <dialog id="dialog"><h2 id="dialogTitle"></h2><p id="dialogText"></p><form method="dialog"><button class="primary" data-i="close">Đóng</button></form></dialog>
 <dialog id="qrDialog">
@@ -107,18 +107,6 @@
   <p id="qrAddress" class="qr-address"></p>
   <p class="qr-note" data-i="qrNote">Quét bằng thiết bị xem khác cùng mạng LAN. QR chỉ chứa URL, vẫn cần PIN; tối đa 6 máy xem cùng lúc.</p>
   <form method="dialog"><button class="primary" data-i="close">Đóng</button></form>
-</dialog>
-<dialog id="feedbackDialog">
-  <h2 data-i="feedback">Góp ý</h2>
-  <p data-i="feedbackNote">Ghi nội dung và tải báo cáo cục bộ. Không tự động gửi dữ liệu ra ngoài.</p>
-  <label for="feedbackText" data-i="feedbackLabel">Nội dung góp ý</label>
-  <textarea id="feedbackText" rows="5" maxlength="4000"></textarea>
-  <p id="feedbackStatus" aria-live="polite"></p>
-  <div class="feedback-actions">
-    <button type="button" class="secondary" id="saveFeedback" data-i="saveFeedback">Tải báo lỗi (.txt)</button>
-    <button type="button" class="secondary" id="onlineFeedback" data-i="onlineFeedback">Mở form online (tùy chọn)</button>
-    <button type="button" class="primary" id="closeFeedback" data-i="close">Đóng</button>
-  </div>
 </dialog>
 </body>
 </html>

@@ -21,10 +21,6 @@ main{max-width:1480px;margin:auto;padding:30px 24px 16px}.intro{display:flex;jus
 .qr-frame svg{display:block;width:100%;height:auto;aspect-ratio:1/1}
 .qr-address{font-family:ui-monospace,monospace;text-align:center;font-size:14px;overflow-wrap:anywhere}
 .qr-note{font-size:13px}
-#feedbackDialog label{display:block;font-size:14px;margin:14px 0 6px}
-#feedbackText{box-sizing:border-box;width:100%;min-width:0;resize:vertical;border:1px solid var(--border);border-radius:10px;padding:10px;background:var(--bg);color:var(--text);font:inherit}
-.feedback-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
-.feedback-actions button{white-space:normal}
 
 /* Two-way drawing canvas overlay and toolbar */
 .draw-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;touch-action:none}

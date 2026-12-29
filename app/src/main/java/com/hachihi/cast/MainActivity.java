@@ -1036,22 +1036,13 @@ public final class MainActivity extends Activity {
 
     private void openFeedbackForm() {
         String formUrl = ui.str(R.string.feedback_form_url);
-        TextView msg = ui.text(ui.str(R.string.feedback_confirm_message), 14, ui.muted, false);
-        ui.createDialog(
-                ui.str(R.string.feedback_confirm_title),
-                msg,
-                ui.str(R.string.open),
-                () -> {
-                    try {
-                        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(formUrl)));
-                    } catch (Exception e) {
-                        copyToClipboard("HACHIHI Feedback Form", formUrl);
-                        Toast.makeText(this, ui.str(R.string.toast_browser_unavailable),
-                                Toast.LENGTH_LONG).show();
-                    }
-                },
-                ui.str(R.string.cancel)
-        ).show();
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(formUrl)));
+        } catch (Exception e) {
+            copyToClipboard("HACHIHI Feedback", formUrl);
+            Toast.makeText(this, ui.str(R.string.toast_browser_unavailable),
+                    Toast.LENGTH_LONG).show();
+        }
     }
 
     private void copyDiagnostics() {

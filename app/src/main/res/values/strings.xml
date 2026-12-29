@@ -112,15 +112,15 @@
     <string name="info_hotline_label">Hotline kỹ thuật</string>
     <string name="info_hotline_display">0933 842 126</string>
     <string name="info_hotline_uri">tel:0933842126</string>
-    <string name="info_support_label">Support by</string>
-    <string name="info_support_display">Hải Hoàng – 09-1800-1944</string>
+    <string name="info_support_label">Support</string>
+    <string name="info_support_display">09-1800-1944</string>
     <string name="info_support_uri">tel:0918001944</string>
     <string name="info_tap_to_call">Chạm để gọi</string>
 
     <string name="card_feedback_title">Phản hồi / Báo lỗi</string>
     <string name="card_feedback_desc">Gửi góp ý hoặc báo lỗi qua Google Form. Bạn có thể sao chép sẵn thông tin phiên bản và thiết bị để tiện kiểm tra.</string>
-    <string name="feedback_form_url">https://forms.gle/A5tALBJdtuPisvLv5</string>
-    <string name="action_send_feedback">Gửi phản hồi / Báo lỗi</string>
+    <string name="feedback_form_url">https://forms.gle/rEjPPTjshTdaqXBBA</string>
+    <string name="action_send_feedback">Phản hồi</string>
     <string name="action_copy_diagnostics">Sao chép thông tin chẩn đoán</string>
     <string name="feedback_confirm_title">Mở Google Form</string>
     <string name="feedback_confirm_message">Mở biểu mẫu phản hồi trong trình duyệt ngoài? Ứng dụng không tự động gửi dữ liệu.</string>

@@ -112,15 +112,15 @@
     <string name="info_hotline_label">Technical hotline</string>
     <string name="info_hotline_display">0933 842 126</string>
     <string name="info_hotline_uri">tel:0933842126</string>
-    <string name="info_support_label">Support by</string>
-    <string name="info_support_display">Hải Hoàng – 09-1800-1944</string>
+    <string name="info_support_label">Support</string>
+    <string name="info_support_display">09-1800-1944</string>
     <string name="info_support_uri">tel:0918001944</string>
     <string name="info_tap_to_call">Tap to call</string>
 
     <string name="card_feedback_title">Feedback / Report Bug</string>
     <string name="card_feedback_desc">Send feedback or bug reports via Google Form. You can copy version and device details first to help troubleshooting.</string>
-    <string name="feedback_form_url">https://forms.gle/A5tALBJdtuPisvLv5</string>
-    <string name="action_send_feedback">Send Feedback / Report Bug</string>
+    <string name="feedback_form_url">https://forms.gle/rEjPPTjshTdaqXBBA</string>
+    <string name="action_send_feedback">Feedback</string>
     <string name="action_copy_diagnostics">Copy diagnostics info</string>
     <string name="feedback_confirm_title">Open Google Form</string>
     <string name="feedback_confirm_message">Open the feedback form in an external browser? Nothing is submitted automatically.</string>

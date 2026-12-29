@@ -61,16 +61,6 @@ final class AboutTabBuilder {
         ui.add(info, infoRow(ui, ui.str(R.string.info_org_label), ui.str(R.string.info_org_value)), 0);
         addDivider(ui, info);
 
-        String hotlineDisplay = ui.str(R.string.info_hotline_display);
-        String hotlineUri = ui.str(R.string.info_hotline_uri);
-        if (ui.isTv) {
-            ui.add(info, infoRow(ui, ui.str(R.string.info_hotline_label), hotlineDisplay), 0);
-        } else {
-            ui.add(info, dialRow(ui, ui.str(R.string.info_hotline_label), hotlineDisplay,
-                    v -> cb.onDial(hotlineUri, hotlineDisplay)), 0);
-        }
-        addDivider(ui, info);
-
         String supportDisplay = ui.str(R.string.info_support_display);
         String supportUri = ui.str(R.string.info_support_uri);
         if (ui.isTv) {
@@ -81,10 +71,7 @@ final class AboutTabBuilder {
         }
         ui.add(root, info, 12);
 
-        // Card 3: Feedback / Bug report (Google Form)
-        LinearLayout feedback = ui.card();
-        ui.add(feedback, ui.text(ui.str(R.string.card_feedback_title), 16, ui.fg, true), 0);
-        ui.add(feedback, ui.text(ui.str(R.string.card_feedback_desc), 14, ui.muted, false), 6);
+        // Feedback button (direct link to Google Form)
         LinearLayout sendBtn = ui.filledButton(
                 R.drawable.ic_open_external,
                 ui.str(R.string.action_send_feedback),
@@ -93,13 +80,7 @@ final class AboutTabBuilder {
                 52,
                 15,
                 v -> cb.onOpenFeedbackForm());
-        ui.add(feedback, sendBtn, 14);
-        LinearLayout diagBtn = ui.outlinedActionButton(
-                R.drawable.ic_copy,
-                ui.str(R.string.action_copy_diagnostics),
-                v -> cb.onCopyDiagnostics());
-        ui.add(feedback, diagBtn, 8);
-        ui.add(root, feedback, 12);
+        ui.add(root, sendBtn, 12);
 
         // Card 4: Terms of Use (Accordion)
         LinearLayout terms = ui.card();
