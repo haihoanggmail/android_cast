@@ -163,7 +163,16 @@ final class CastServer extends NanoHTTPD {
                 } catch (Exception e) {
                     gate.release(pair.token);
                     engine.disconnect(pair.token);
-                    return json(503, "negotiation");
+                    String reason = e.getClass().getSimpleName()
+                            + (e.getMessage() == null ? "" : ": " + e.getMessage());
+                    if (reason.length() > 140) reason = reason.substring(0, 140);
+                    CastService.error = "OFFER: " + reason;
+                    JSONObject err = new JSONObject();
+                    try {
+                        err.put("error", "negotiation");
+                        err.put("detail", reason);
+                    } catch (Exception ignored) {}
+                    return data(503, err);
                 }
             }
             String token = body.optString("token");

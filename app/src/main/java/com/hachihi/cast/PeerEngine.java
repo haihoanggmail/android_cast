@@ -159,6 +159,21 @@ final class PeerEngine implements AutoCloseable {
         }
     }
 
+    private void applySenderLimits(RtpSender sender) {
+        if (sender == null) return;
+        try {
+            RtpParameters params = sender.getParameters();
+            if (params == null || params.encodings == null || params.encodings.isEmpty()) return;
+            for (RtpParameters.Encoding encoding : params.encodings) {
+                encoding.maxBitrateBps = maxBitrate;
+                encoding.maxFramerate = fps;
+            }
+            sender.setParameters(params);
+        } catch (Exception ignored) {
+            // Optional bitrate/framerate hint must never abort WebRTC negotiation.
+        }
+    }
+
     String answer(String token, String offer) throws Exception {
         final PeerSession session = new PeerSession(token);
         final PeerConnection pc;
@@ -233,20 +248,14 @@ final class PeerEngine implements AutoCloseable {
                     new SessionDescription(SessionDescription.Type.OFFER, offer));
             remote.await();
 
+            RtpSender sender;
             synchronized (this) {
                 if (closed || peers.get(token) != session || track == null) {
                     throw new IllegalStateException("Session revoked");
                 }
-                RtpSender sender = pc.addTrack(track, Collections.singletonList("hachihi"));
+                track.setEnabled(true);
+                sender = pc.addTrack(track, Collections.singletonList("hachihi"));
                 if (sender == null) throw new IllegalStateException("Video sender unavailable");
-                RtpParameters params = sender.getParameters();
-                params.degradationPreference = RtpParameters.DegradationPreference.BALANCED;
-                for (RtpParameters.Encoding encoding : params.encodings) {
-                    encoding.maxBitrateBps = maxBitrate;
-                    encoding.minBitrateBps = minBitrate;
-                    encoding.maxFramerate = fps;
-                }
-                sender.setParameters(params);
             }
 
             SdpWait create = new SdpWait();
@@ -257,11 +266,15 @@ final class PeerEngine implements AutoCloseable {
             pc.setLocalDescription(local, create.result);
             local.await();
 
+            applySenderLimits(sender);
+
             if (pc.iceGatheringState() != PeerConnection.IceGatheringState.COMPLETE) {
                 // Fast path: once a valid LAN IPv4 candidate appears, give gathering a brief grace
                 // window rather than blocking or failing on slow IPv6/mDNS interfaces.
                 if (lanReady.await(ICE_COMPLETE_WAIT_MS, TimeUnit.MILLISECONDS)) {
                     gathered.await(ICE_GRACE_AFTER_LAN_MS, TimeUnit.MILLISECONDS);
+                } else {
+                    gathered.await(4_000, TimeUnit.MILLISECONDS);
                 }
             }
             SessionDescription answer;

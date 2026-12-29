@@ -87,6 +87,10 @@
 
     <string name="qr_dialog_title">QR địa chỉ LAN</string>
     <string name="qr_dialog_note">Quét từ thiết bị xem cùng mạng LAN. QR chỉ chứa URL, vẫn cần nhập PIN.</string>
+    <string name="action_copy_url_pin">Sao chép link kèm PIN</string>
+    <string name="toast_url_pin_copied">Đã sao chép link kèm PIN (chỉ dùng mạng tin cậy)</string>
+    <string name="qr_toggle_include_pin">Kèm PIN để tự kết nối</string>
+    <string name="qr_dialog_note_pin">QR này chứa PIN dạng #fragment (không gửi lên server HTTP). Chỉ chia sẻ cho máy tin cậy!</string>
 
     <!-- About & Guide Tab -->
     <string name="about_header_title">Giới thiệu &amp; Hướng dẫn</string>

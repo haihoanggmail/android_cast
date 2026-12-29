@@ -87,6 +87,10 @@
 
     <string name="qr_dialog_title">LAN address QR</string>
     <string name="qr_dialog_note">Scan with a viewer on the same LAN. QR contains the URL only; PIN is still required.</string>
+    <string name="action_copy_url_pin">Copy link + PIN</string>
+    <string name="toast_url_pin_copied">Copied link with PIN (trusted LAN only)</string>
+    <string name="qr_toggle_include_pin">Include PIN to auto-connect</string>
+    <string name="qr_dialog_note_pin">This QR embeds the PIN in #fragment (never sent in HTTP requests). Share only with trusted devices!</string>
 
     <!-- About & Guide Tab -->
     <string name="about_header_title">About &amp; Guide</string>

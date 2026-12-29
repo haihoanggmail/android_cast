@@ -62,7 +62,7 @@ public final class MainActivity extends Activity {
     private PopupWindow themeMenu;
 
     private TextView stateBadge, addressView, pinValueView, pinHintView, detailsView;
-    private LinearLayout pinToggleBtn, copyBtn, shareBtn, qrBtn, ctaBtn;
+    private LinearLayout pinToggleBtn, copyBtn, shareBtn, copyPinBtn, qrBtn, ctaBtn;
     private ImageView pinToggleIcon, ctaIcon;
     private TextView ctaLabel;
     private Spinner qualitySpinner;
@@ -332,6 +332,7 @@ public final class MainActivity extends Activity {
         pinToggleBtn = null;
         copyBtn = null;
         shareBtn = null;
+        copyPinBtn = null;
         qrBtn = null;
         ctaBtn = null;
         qualitySpinner = null;
@@ -456,6 +457,10 @@ public final class MainActivity extends Activity {
         ui.weighted(pairActions, copyBtn, 0, 4);
         ui.weighted(pairActions, shareBtn, 4, 0);
         ui.add(hero, pairActions, 14);
+
+        copyPinBtn = ui.outlinedActionButton(R.drawable.ic_copy, ui.str(R.string.action_copy_url_pin),
+                v -> copyUrlWithPin());
+        ui.add(hero, copyPinBtn, 8);
 
         qrBtn = ui.outlinedActionButton(R.drawable.ic_qr_code, ui.str(R.string.action_show_qr),
                 v -> showQr());
@@ -712,7 +717,11 @@ public final class MainActivity extends Activity {
         }
 
         if (ready) {
-            detailsView.setText(ui.str(R.string.details_webrtc, CastService.peer));
+            String base = ui.str(R.string.details_webrtc, CastService.peer);
+            if (!CastService.error.isEmpty()) {
+                base += "\n" + ui.str(R.string.details_diagnostics, CastService.error);
+            }
+            detailsView.setText(base);
         } else if (!CastService.error.isEmpty()) {
             detailsView.setText(ui.str(R.string.details_diagnostics, CastService.error));
         } else {
@@ -723,15 +732,19 @@ public final class MainActivity extends Activity {
         float actionAlpha = ready ? 1f : 0.4f;
         copyBtn.setEnabled(ready);
         shareBtn.setEnabled(ready);
+        if (copyPinBtn != null) copyPinBtn.setEnabled(ready);
         qrBtn.setEnabled(ready);
         copyBtn.setFocusable(ready);
         shareBtn.setFocusable(ready);
+        if (copyPinBtn != null) copyPinBtn.setFocusable(ready);
         qrBtn.setFocusable(ready);
         copyBtn.setClickable(ready);
         shareBtn.setClickable(ready);
+        if (copyPinBtn != null) copyPinBtn.setClickable(ready);
         qrBtn.setClickable(ready);
         copyBtn.setAlpha(actionAlpha);
         shareBtn.setAlpha(actionAlpha);
+        if (copyPinBtn != null) copyPinBtn.setAlpha(actionAlpha);
         qrBtn.setAlpha(actionAlpha);
 
         qualitySpinner.setEnabled(!busy && !requesting);
@@ -926,20 +939,36 @@ public final class MainActivity extends Activity {
         startActivity(Intent.createChooser(send, ui.str(R.string.share_chooser_title)));
     }
 
+    private void copyUrlWithPin() {
+        if (!CastService.ready) return;
+        try {
+            String link = LanQr.quickConnectUrl(CastService.url, CastService.pin);
+            copyToClipboard("HACHIHI Cast", link);
+            Toast.makeText(this, ui.str(R.string.toast_url_pin_copied), Toast.LENGTH_SHORT).show();
+        } catch (Exception e) {
+            copyUrl();
+        }
+    }
+
+    private Bitmap renderQrBitmap(String text, int size) throws Exception {
+        BitMatrix bits = LanQr.encodeRaw(text, size);
+        int[] pixels = new int[bits.getWidth() * bits.getHeight()];
+        for (int y = 0; y < bits.getHeight(); y++) {
+            for (int x = 0; x < bits.getWidth(); x++) {
+                pixels[y * bits.getWidth() + x] = bits.get(x, y) ? Color.BLACK : Color.WHITE;
+            }
+        }
+        return Bitmap.createBitmap(
+                pixels, bits.getWidth(), bits.getHeight(), Bitmap.Config.ARGB_8888);
+    }
+
     private void showQr() {
         if (!CastService.ready) return;
         try {
-            String url = LanQr.viewerUrl(CastService.url);
-            int size = ui.dp(220);
-            BitMatrix bits = LanQr.encode(url, size);
-            int[] pixels = new int[bits.getWidth() * bits.getHeight()];
-            for (int y = 0; y < bits.getHeight(); y++) {
-                for (int x = 0; x < bits.getWidth(); x++) {
-                    pixels[y * bits.getWidth() + x] = bits.get(x, y) ? Color.BLACK : Color.WHITE;
-                }
-            }
-            Bitmap bitmap = Bitmap.createBitmap(
-                    pixels, bits.getWidth(), bits.getHeight(), Bitmap.Config.ARGB_8888);
+            final int size = ui.dp(220);
+            final String safeUrl = LanQr.viewerUrl(CastService.url);
+            final String pinUrl = LanQr.quickConnectUrl(CastService.url, CastService.pin);
+            final boolean[] includePin = {false};
 
             LinearLayout content = new LinearLayout(this);
             content.setOrientation(LinearLayout.VERTICAL);
@@ -948,21 +977,44 @@ public final class MainActivity extends Activity {
             LinearLayout qrFrame = new LinearLayout(this);
             qrFrame.setPadding(ui.dp(12), ui.dp(12), ui.dp(12), ui.dp(12));
             qrFrame.setBackground(ui.rounded(Color.WHITE, ui.border, 1, 14));
-            ImageView image = new ImageView(this);
-            image.setImageBitmap(bitmap);
+            final ImageView image = new ImageView(this);
+            image.setImageBitmap(renderQrBitmap(safeUrl, size));
             image.setScaleType(ImageView.ScaleType.FIT_CENTER);
             image.setContentDescription(ui.str(R.string.cd_qr_image));
             qrFrame.addView(image, new LinearLayout.LayoutParams(ui.dp(220), ui.dp(220)));
             content.addView(qrFrame);
 
-            TextView link = ui.text(url, 15, ui.fg, true);
+            final TextView link = ui.text(safeUrl, 14, ui.fg, true);
             link.setTextIsSelectable(true);
             link.setGravity(Gravity.CENTER_HORIZONTAL);
             ui.add(content, link, 12);
 
-            TextView note = ui.text(ui.str(R.string.qr_dialog_note), 13, ui.muted, false);
+            final TextView note = ui.text(ui.str(R.string.qr_dialog_note), 13, ui.muted, false);
             note.setGravity(Gravity.CENTER_HORIZONTAL);
             ui.add(content, note, 6);
+
+            final TextView toggle = ui.text(ui.str(R.string.qr_toggle_include_pin), 13, ui.fg, true);
+            toggle.setGravity(Gravity.CENTER);
+            toggle.setMinHeight(ui.dp(48));
+            toggle.setPadding(ui.dp(16), ui.dp(10), ui.dp(16), ui.dp(10));
+            toggle.setClickable(true);
+            toggle.setFocusable(true);
+            toggle.setBackground(ui.rippleRounded(ui.panelAlt, ui.controlBorder, 1, 12));
+            toggle.setOnClickListener(v -> {
+                includePin[0] = !includePin[0];
+                try {
+                    String active = includePin[0] ? pinUrl : safeUrl;
+                    image.setImageBitmap(renderQrBitmap(active, size));
+                    link.setText(active);
+                    note.setText(ui.str(includePin[0]
+                            ? R.string.qr_dialog_note_pin : R.string.qr_dialog_note));
+                    toggle.setTextColor(includePin[0] ? ui.accentOnSoft : ui.fg);
+                    toggle.setBackground(ui.rippleRounded(
+                            includePin[0] ? ui.accentSoft : ui.panelAlt,
+                            includePin[0] ? ui.accent : ui.controlBorder, 1.2f, 12));
+                } catch (Exception ignored) {}
+            });
+            ui.add(content, toggle, 12);
 
             ScrollView scroll = new ScrollView(this);
             scroll.addView(content);

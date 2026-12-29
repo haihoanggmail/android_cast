@@ -22,9 +22,18 @@ final class LanQr {
         return "http://"+host+":"+uri.getPort()+"/";
     }
     static BitMatrix encode(String address,int size)throws WriterException{
+        return encodeRaw(viewerUrl(address),size);
+    }
+    /** Builds an opt-in quick-connect link with the PIN in the URL #fragment (never sent in HTTP requests). */
+    static String quickConnectUrl(String address,String pin){
+        String base=viewerUrl(address);
+        if(pin==null||!pin.matches("[0-9]{6}"))throw new IllegalArgumentException("Six-digit PIN required");
+        return base+"#pin="+pin;
+    }
+    static BitMatrix encodeRaw(String content,int size)throws WriterException{
         Map<EncodeHintType,Object> hints=new EnumMap<>(EncodeHintType.class);
         hints.put(EncodeHintType.ERROR_CORRECTION,ErrorCorrectionLevel.M);
         hints.put(EncodeHintType.MARGIN,4);
-        return new QRCodeWriter().encode(viewerUrl(address),BarcodeFormat.QR_CODE,size,size,hints);
+        return new QRCodeWriter().encode(content,BarcodeFormat.QR_CODE,size,size,hints);
     }
 }
