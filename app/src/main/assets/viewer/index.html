@@ -20,7 +20,26 @@
       <div class="stage-top"><span data-i="preview">Màn hình trực tiếp</span><div class="toolbar"><button id="fit" class="ghost" data-i="fit">Vừa khung</button><button class="ghost" id="fullscreen" data-i="full">Toàn màn hình</button></div></div>
       <div class="stage" id="stage">
         <video id="video" autoplay playsinline muted></video>
+        <canvas id="drawCanvas" class="draw-canvas" aria-label="Drawing overlay"></canvas>
         <div id="empty" class="empty"><img src="/icon.svg" width="76" height="76" alt=""><h2 data-i="waitingTitle">Chờ màn hình điện thoại</h2><p id="emptyText" data-i="waitingCopy">Nhập PIN hiển thị trong ứng dụng Android.</p></div>
+      </div>
+      <div class="draw-bar" id="drawBar" role="toolbar" aria-label="Drawing toolbar">
+        <button type="button" class="tool-btn" id="drawToggle" aria-pressed="false" data-i="drawPen">Bút vẽ</button>
+        <button type="button" class="tool-btn" id="eraserToggle" aria-pressed="false" data-i="drawEraser">Tẩy</button>
+        <div class="swatches" role="group" aria-label="Colors">
+          <button type="button" class="swatch active" data-color="#ef4444" aria-label="Red"></button>
+          <button type="button" class="swatch" data-color="#2563eb" aria-label="Blue"></button>
+          <button type="button" class="swatch" data-color="#10b981" aria-label="Green"></button>
+          <button type="button" class="swatch" data-color="#f59e0b" aria-label="Amber"></button>
+          <button type="button" class="swatch" data-color="#ffffff" aria-label="White"></button>
+        </div>
+        <div class="sizes" role="group" aria-label="Brush size">
+          <button type="button" class="size-btn" data-width="0.004" data-i="sizeS">S</button>
+          <button type="button" class="size-btn active" data-width="0.009" data-i="sizeM">M</button>
+          <button type="button" class="size-btn" data-width="0.018" data-i="sizeL">L</button>
+        </div>
+        <button type="button" class="tool-btn" id="drawUndo" data-i="drawUndo">Hoàn tác</button>
+        <button type="button" class="tool-btn" id="drawClear" data-i="drawClear">Xóa</button>
       </div>
       <div class="metrics">
         <div><small data-i="resolution">Độ phân giải</small><strong id="resolution">—</strong></div>
@@ -55,7 +74,7 @@
   <h2 data-i="qrTitle">Mở địa chỉ LAN bằng QR</h2>
   <div id="qrCanvas" class="qr-frame" aria-live="polite"></div>
   <p id="qrAddress" class="qr-address"></p>
-  <p class="qr-note" data-i="qrNote">Quét bằng thiết bị xem khác cùng mạng LAN. QR chỉ chứa URL, vẫn cần PIN.</p>
+  <p class="qr-note" data-i="qrNote">Quét bằng thiết bị xem khác cùng mạng LAN. QR chỉ chứa URL, vẫn cần PIN; tối đa 6 máy xem cùng lúc.</p>
   <form method="dialog"><button class="primary" data-i="close">Đóng</button></form>
 </dialog>
 <dialog id="feedbackDialog">

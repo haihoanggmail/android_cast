@@ -516,6 +516,11 @@ public final class MainActivity extends Activity {
             }
         });
         ui.add(controls, ctaBtn, 16);
+        LinearLayout openDrawBtn = ui.outlinedActionButton(
+                R.drawable.ic_brush,
+                ui.str(R.string.action_open_draw),
+                v -> startActivity(new Intent(this, DrawActivity.class)));
+        ui.add(controls, openDrawBtn, 10);
         ui.add(root, controls, 12);
         if (ui.isTv && !initialTvFocusDone) {
             initialTvFocusDone = true;
@@ -619,7 +624,8 @@ public final class MainActivity extends Activity {
         int badgeBg, badgeFg;
         String badgeLabel;
         if ("VIEWER".equals(s)) {
-            badgeLabel = ui.str(R.string.status_viewer);
+            badgeLabel = ui.str(R.string.status_viewer,
+                    Math.max(1, CastService.viewers), CastService.maxViewers);
             badgeBg = ui.successSoft;
             badgeFg = ui.success;
         } else if ("WAITING".equals(s)) {

@@ -38,7 +38,7 @@
     <string name="status_idle">Chưa chia sẻ</string>
     <string name="status_starting">Đang khởi tạo…</string>
     <string name="status_waiting">Đang chờ PC kết nối</string>
-    <string name="status_viewer">Đã ghép nối</string>
+    <string name="status_viewer">Đã kết nối (%1$d/%2$d máy)</string>
     <string name="status_stopping">Đang dừng…</string>
 
     <string name="address_placeholder">Địa chỉ PC sẽ hiện ở đây</string>
@@ -124,4 +124,22 @@
     <string name="card_terms_body">• Chỉ truyền nội bộ trên mạng LAN tin cậy. PIN và tín hiệu ghép nối qua HTTP chưa được mã hóa.\n• Ứng dụng không thu thập, không lưu trữ hình ảnh hay video lên cloud.\n• Phiên chia sẻ tự động dừng sau 2 phút không có thiết bị xem.\n• Miễn trừ trách nhiệm khi người dùng tự chia sẻ qua mạng công cộng. Bên xem có thể ghi lại hình ảnh trên màn hình.\n• Chỉ chia sẻ nội dung bạn có quyền hợp pháp. Hãy dừng chia sẻ trước khi mở thông tin nhạy cảm.\n• Không cam kết tương thích với mọi thiết bị Android và trình duyệt.</string>
 
     <string name="about_footer">HACHIHI Cast %1$s (%2$d) • Miễn phí · Không quảng cáo · LAN</string>
+
+    <!-- Two-Way Drawing Board & Toolbar -->
+    <string name="action_open_draw">Mở bảng bút vẽ 2 chiều</string>
+    <string name="draw_title">Bút vẽ 2 chiều</string>
+    <string name="draw_status_local">Vẽ cục bộ (chưa phát)</string>
+    <string name="draw_status_waiting">Đang chờ PC kết nối</string>
+    <string name="draw_status_synced">Đồng bộ 2 chiều (%1$d/%2$d máy)</string>
+    <string name="draw_empty_hint">Chạm &amp; kéo để vẽ — nét vẽ tự đồng bộ 2 chiều với trình duyệt PC</string>
+    <string name="draw_tool_pen">Bút</string>
+    <string name="draw_tool_eraser">Tẩy</string>
+    <string name="draw_undo">Hoàn tác</string>
+    <string name="draw_clear">Xóa hết</string>
+    <string name="draw_board_theme">Đổi nền bảng</string>
+    <string name="draw_size_s">Mảnh</string>
+    <string name="draw_size_m">Vừa</string>
+    <string name="draw_size_l">Đậm</string>
+    <string name="cd_draw_back">Quay lại màn hình chính</string>
+    <string name="cd_draw_color">Chọn màu vẽ</string>
 </resources>

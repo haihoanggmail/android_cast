@@ -6,14 +6,30 @@ import android.media.projection.MediaProjection;
 import android.os.SystemClock;
 import org.webrtc.*;
 import java.net.InetAddress;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.*;
 
-/** Capture once per Android consent; replace peer connections without reusing consent. */
+/** Capture once per Android consent; fan out the shared VideoTrack to multiple PeerConnections. */
 final class PeerEngine implements AutoCloseable {
     private static final long DISCONNECTED_GRACE_MS = 6_000;
     private static final long ICE_COMPLETE_WAIT_MS = 6_000;
     private static final long ICE_GRACE_AFTER_LAN_MS = 1_500;
+
+    private static final class PeerSession {
+        final String token;
+        PeerConnection pc;
+        volatile String state = "CONNECTING";
+        volatile long failedAtMs;
+        volatile boolean immediateFailure;
+
+        PeerSession(String token) {
+            this.token = token;
+        }
+    }
 
     private EglBase egl;
     private PeerConnectionFactory factory;
@@ -21,11 +37,8 @@ final class PeerEngine implements AutoCloseable {
     private ScreenCapturerAndroid capture;
     private VideoSource source;
     private VideoTrack track;
-    private PeerConnection pc;
+    private final Map<String, PeerSession> peers = new LinkedHashMap<>();
     private final Lan.Address lan;
-    private volatile String owner;
-    private volatile long failedAtMs;
-    private volatile boolean immediateFailure;
     private final int maxEdge, fps, maxBitrate, minBitrate;
     private int width, height;
     volatile String state = "WAITING";
@@ -120,63 +133,99 @@ final class PeerEngine implements AutoCloseable {
         }
     }
 
-    synchronized String answer(String token, String offer) throws Exception {
-        if (closed) throw new IllegalStateException("Capture closed");
-        disconnectCurrent();
-        owner = token;
-        failedAtMs = 0;
-        immediateFailure = false;
-        state = "CONNECTING";
+    private void refreshAggregateStateLocked() {
+        if (peers.isEmpty()) {
+            state = "WAITING";
+            return;
+        }
+        boolean anyConnected = false, anyConnecting = false, anyDisconnected = false;
+        String last = "WAITING";
+        for (PeerSession ps : peers.values()) {
+            last = ps.state;
+            if ("CONNECTED".equals(last) || "COMPLETED".equals(last)) anyConnected = true;
+            else if ("CONNECTING".equals(last) || "CHECKING".equals(last)) anyConnecting = true;
+            else if ("DISCONNECTED".equals(last)) anyDisconnected = true;
+        }
+        if (anyConnected) state = "CONNECTED";
+        else if (anyConnecting) state = "CONNECTING";
+        else if (anyDisconnected) state = "DISCONNECTED";
+        else state = last;
+    }
 
-        CountDownLatch gathered = new CountDownLatch(1);
-        CountDownLatch lanReady = new CountDownLatch(1);
-        PeerConnection.RTCConfiguration config =
-                new PeerConnection.RTCConfiguration(Collections.emptyList());
-        config.sdpSemantics = PeerConnection.SdpSemantics.UNIFIED_PLAN;
-        config.continualGatheringPolicy = PeerConnection.ContinualGatheringPolicy.GATHER_ONCE;
+    private static void closePeer(PeerConnection old) {
+        if (old != null) {
+            try { old.close(); } catch (Exception ignored) {}
+            try { old.dispose(); } catch (Exception ignored) {}
+        }
+    }
 
-        pc = factory.createPeerConnection(config, new PeerConnection.Observer() {
-            @Override public void onSignalingChange(PeerConnection.SignalingState s) {}
+    String answer(String token, String offer) throws Exception {
+        final PeerSession session = new PeerSession(token);
+        final PeerConnection pc;
+        final CountDownLatch gathered = new CountDownLatch(1);
+        final CountDownLatch lanReady = new CountDownLatch(1);
 
-            @Override public void onIceConnectionChange(PeerConnection.IceConnectionState s) {
-                if (!token.equals(owner)) return;
-                state = s.name();
-                if (s == PeerConnection.IceConnectionState.FAILED
-                        || s == PeerConnection.IceConnectionState.CLOSED) {
-                    failedAtMs = SystemClock.elapsedRealtime();
-                    immediateFailure = true;
-                } else if (s == PeerConnection.IceConnectionState.DISCONNECTED) {
-                    if (failedAtMs == 0) failedAtMs = SystemClock.elapsedRealtime();
-                    immediateFailure = false;
-                } else if (s == PeerConnection.IceConnectionState.CONNECTED
-                        || s == PeerConnection.IceConnectionState.COMPLETED
-                        || s == PeerConnection.IceConnectionState.CHECKING) {
-                    failedAtMs = 0;
-                    immediateFailure = false;
+        synchronized (this) {
+            if (closed) throw new IllegalStateException("Capture closed");
+            PeerSession prev = peers.remove(token);
+            if (prev != null) closePeer(prev.pc);
+
+            PeerConnection.RTCConfiguration config =
+                    new PeerConnection.RTCConfiguration(Collections.emptyList());
+            config.sdpSemantics = PeerConnection.SdpSemantics.UNIFIED_PLAN;
+            config.continualGatheringPolicy = PeerConnection.ContinualGatheringPolicy.GATHER_ONCE;
+
+            pc = factory.createPeerConnection(config, new PeerConnection.Observer() {
+                @Override public void onSignalingChange(PeerConnection.SignalingState s) {}
+
+                @Override public void onIceConnectionChange(PeerConnection.IceConnectionState s) {
+                    synchronized (PeerEngine.this) {
+                        if (peers.get(token) != session) return;
+                        session.state = s.name();
+                        if (s == PeerConnection.IceConnectionState.FAILED
+                                || s == PeerConnection.IceConnectionState.CLOSED) {
+                            session.failedAtMs = SystemClock.elapsedRealtime();
+                            session.immediateFailure = true;
+                        } else if (s == PeerConnection.IceConnectionState.DISCONNECTED) {
+                            if (session.failedAtMs == 0) {
+                                session.failedAtMs = SystemClock.elapsedRealtime();
+                            }
+                            session.immediateFailure = false;
+                        } else if (s == PeerConnection.IceConnectionState.CONNECTED
+                                || s == PeerConnection.IceConnectionState.COMPLETED
+                                || s == PeerConnection.IceConnectionState.CHECKING) {
+                            session.failedAtMs = 0;
+                            session.immediateFailure = false;
+                        }
+                        refreshAggregateStateLocked();
+                    }
                 }
-            }
 
-            @Override public void onIceConnectionReceivingChange(boolean b) {}
+                @Override public void onIceConnectionReceivingChange(boolean b) {}
 
-            @Override public void onIceGatheringChange(PeerConnection.IceGatheringState s) {
-                if (s == PeerConnection.IceGatheringState.COMPLETE) {
-                    gathered.countDown();
-                    lanReady.countDown();
+                @Override public void onIceGatheringChange(PeerConnection.IceGatheringState s) {
+                    if (s == PeerConnection.IceGatheringState.COMPLETE) {
+                        gathered.countDown();
+                        lanReady.countDown();
+                    }
                 }
-            }
 
-            @Override public void onIceCandidate(IceCandidate c) {
-                if (isLanCandidate(c)) lanReady.countDown();
-            }
+                @Override public void onIceCandidate(IceCandidate c) {
+                    if (isLanCandidate(c)) lanReady.countDown();
+                }
 
-            @Override public void onIceCandidatesRemoved(IceCandidate[] c) {}
-            @Override public void onAddStream(MediaStream s) {}
-            @Override public void onRemoveStream(MediaStream s) {}
-            @Override public void onDataChannel(DataChannel c) { c.close(); }
-            @Override public void onRenegotiationNeeded() {}
-            @Override public void onAddTrack(RtpReceiver r, MediaStream[] s) {}
-        });
-        if (pc == null) throw new IllegalStateException("Peer unavailable");
+                @Override public void onIceCandidatesRemoved(IceCandidate[] c) {}
+                @Override public void onAddStream(MediaStream s) {}
+                @Override public void onRemoveStream(MediaStream s) {}
+                @Override public void onDataChannel(DataChannel c) { c.close(); }
+                @Override public void onRenegotiationNeeded() {}
+                @Override public void onAddTrack(RtpReceiver r, MediaStream[] s) {}
+            });
+            if (pc == null) throw new IllegalStateException("Peer unavailable");
+            session.pc = pc;
+            peers.put(token, session);
+            refreshAggregateStateLocked();
+        }
 
         try {
             SdpWait remote = new SdpWait();
@@ -184,16 +233,21 @@ final class PeerEngine implements AutoCloseable {
                     new SessionDescription(SessionDescription.Type.OFFER, offer));
             remote.await();
 
-            RtpSender sender = pc.addTrack(track, Collections.singletonList("hachihi"));
-            if (sender == null) throw new IllegalStateException("Video sender unavailable");
-            RtpParameters params = sender.getParameters();
-            params.degradationPreference = RtpParameters.DegradationPreference.BALANCED;
-            for (RtpParameters.Encoding encoding : params.encodings) {
-                encoding.maxBitrateBps = maxBitrate;
-                encoding.minBitrateBps = minBitrate;
-                encoding.maxFramerate = fps;
+            synchronized (this) {
+                if (closed || peers.get(token) != session || track == null) {
+                    throw new IllegalStateException("Session revoked");
+                }
+                RtpSender sender = pc.addTrack(track, Collections.singletonList("hachihi"));
+                if (sender == null) throw new IllegalStateException("Video sender unavailable");
+                RtpParameters params = sender.getParameters();
+                params.degradationPreference = RtpParameters.DegradationPreference.BALANCED;
+                for (RtpParameters.Encoding encoding : params.encodings) {
+                    encoding.maxBitrateBps = maxBitrate;
+                    encoding.minBitrateBps = minBitrate;
+                    encoding.maxFramerate = fps;
+                }
+                sender.setParameters(params);
             }
-            sender.setParameters(params);
 
             SdpWait create = new SdpWait();
             pc.createAnswer(create, new MediaConstraints());
@@ -210,60 +264,67 @@ final class PeerEngine implements AutoCloseable {
                     gathered.await(ICE_GRACE_AFTER_LAN_MS, TimeUnit.MILLISECONDS);
                 }
             }
-            if (closed || !token.equals(owner) || pc == null) {
-                throw new IllegalStateException("Session revoked");
+            SessionDescription answer;
+            synchronized (this) {
+                if (closed || peers.get(token) != session) {
+                    throw new IllegalStateException("Session revoked");
+                }
+                answer = pc.getLocalDescription();
             }
-            SessionDescription answer = pc.getLocalDescription();
             if (answer == null || !answer.description.contains("a=candidate:")) {
                 throw new IllegalStateException("No LAN ICE candidate");
             }
             return answer.description;
         } catch (Exception e) {
-            disconnectCurrent();
+            disconnect(token);
             throw e;
         }
     }
 
-    /** Returns the owner token if the WebRTC peer connection failed or stayed disconnected too long. */
-    synchronized String staleOwner(long nowElapsed) {
-        String current = owner;
-        long failedAt = failedAtMs;
-        if (current == null || failedAt == 0) return null;
-        if (immediateFailure || nowElapsed - failedAt >= DISCONNECTED_GRACE_MS) {
-            return current;
+    /** Returns tokens for all peer connections that failed or stayed disconnected too long. */
+    synchronized List<String> staleOwners(long nowElapsed) {
+        List<String> stale = new ArrayList<>();
+        for (PeerSession ps : peers.values()) {
+            long failedAt = ps.failedAtMs;
+            if (failedAt != 0 && (ps.immediateFailure || nowElapsed - failedAt >= DISCONNECTED_GRACE_MS)) {
+                stale.add(ps.token);
+            }
         }
-        return null;
+        return stale;
     }
 
-    private void disconnectCurrent() {
-        owner = null;
-        failedAtMs = 0;
-        immediateFailure = false;
-        PeerConnection old = pc;
-        pc = null;
-        if (old != null) {
-            try { old.close(); } catch (Exception ignored) {}
-            try { old.dispose(); } catch (Exception ignored) {}
+    void disconnect(String token) {
+        if (token == null) return;
+        PeerSession removed;
+        synchronized (this) {
+            removed = peers.remove(token);
+            refreshAggregateStateLocked();
         }
-        state = "WAITING";
+        if (removed != null) closePeer(removed.pc);
     }
 
-    synchronized void disconnect(String token) {
-        if (token != null && token.equals(owner)) disconnectCurrent();
-    }
-
-    @Override public synchronized void close() {
-        if (closed) return;
-        closed = true;
-        try { disconnectCurrent(); } catch (Exception ignored) {}
-        if (track != null) try { track.dispose(); } catch (Exception ignored) {}
-        if (capture != null) {
-            try { capture.stopCapture(); } catch (Exception ignored) {}
-            try { capture.dispose(); } catch (Exception ignored) {}
+    @Override public void close() {
+        List<PeerSession> toClose;
+        synchronized (this) {
+            if (closed) return;
+            closed = true;
+            toClose = new ArrayList<>(peers.values());
+            peers.clear();
+            state = "WAITING";
         }
-        if (source != null) try { source.dispose(); } catch (Exception ignored) {}
-        if (texture != null) try { texture.dispose(); } catch (Exception ignored) {}
-        if (factory != null) try { factory.dispose(); } catch (Exception ignored) {}
-        if (egl != null) try { egl.release(); } catch (Exception ignored) {}
+        for (PeerSession ps : toClose) {
+            closePeer(ps.pc);
+        }
+        synchronized (this) {
+            if (track != null) try { track.dispose(); } catch (Exception ignored) {}
+            if (capture != null) {
+                try { capture.stopCapture(); } catch (Exception ignored) {}
+                try { capture.dispose(); } catch (Exception ignored) {}
+            }
+            if (source != null) try { source.dispose(); } catch (Exception ignored) {}
+            if (texture != null) try { texture.dispose(); } catch (Exception ignored) {}
+            if (factory != null) try { factory.dispose(); } catch (Exception ignored) {}
+            if (egl != null) try { egl.release(); } catch (Exception ignored) {}
+        }
     }
 }

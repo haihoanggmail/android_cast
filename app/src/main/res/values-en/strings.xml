@@ -38,7 +38,7 @@
     <string name="status_idle">Not sharing</string>
     <string name="status_starting">Starting…</string>
     <string name="status_waiting">Waiting for PC</string>
-    <string name="status_viewer">Viewer paired</string>
+    <string name="status_viewer">%1$d/%2$d viewers connected</string>
     <string name="status_stopping">Stopping…</string>
 
     <string name="address_placeholder">PC address appears here</string>
@@ -124,4 +124,22 @@
     <string name="card_terms_body">• Local LAN only on trusted networks. PIN and HTTP signaling are unencrypted.\n• The app does not collect or store images or video on any cloud server.\n• Sharing automatically stops after 2 minutes without a viewer.\n• No liability is assumed when users share over public networks. Viewers may record your screen.\n• Share only content you are authorized to display. Stop sharing before viewing sensitive data.\n• Compatibility across all Android devices and browsers is not guaranteed.</string>
 
     <string name="about_footer">HACHIHI Cast %1$s (%2$d) • Free · No ads · LAN</string>
+
+    <!-- Two-Way Drawing Board & Toolbar -->
+    <string name="action_open_draw">Open 2-way draw board</string>
+    <string name="draw_title">2-Way Draw</string>
+    <string name="draw_status_local">Local sketch (not casting)</string>
+    <string name="draw_status_waiting">Waiting for PC viewer</string>
+    <string name="draw_status_synced">2-way sync (%1$d/%2$d viewers)</string>
+    <string name="draw_empty_hint">Touch &amp; drag to draw — strokes sync live both ways with the PC browser</string>
+    <string name="draw_tool_pen">Pen</string>
+    <string name="draw_tool_eraser">Eraser</string>
+    <string name="draw_undo">Undo</string>
+    <string name="draw_clear">Clear</string>
+    <string name="draw_board_theme">Toggle board background</string>
+    <string name="draw_size_s">Fine</string>
+    <string name="draw_size_m">Medium</string>
+    <string name="draw_size_l">Bold</string>
+    <string name="cd_draw_back">Back to home screen</string>
+    <string name="cd_draw_color">Pick ink color</string>
 </resources>

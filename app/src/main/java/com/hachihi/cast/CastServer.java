@@ -44,13 +44,15 @@ final class CastServer extends NanoHTTPD {
     String pin() { return gate.pin; }
     String url() { return origin; }
     boolean occupied() { return gate.occupied(); }
+    int viewerCount() { return gate.count(); }
+    int maxViewers() { return gate.maxViewers(); }
 
     void tick() {
         long now = SystemClock.elapsedRealtime();
-        String expired = gate.expire(now);
-        if (expired != null) engine.disconnect(expired);
-        String stale = engine.staleOwner(now);
-        if (stale != null) {
+        for (String expired : gate.expireAll(now)) {
+            engine.disconnect(expired);
+        }
+        for (String stale : engine.staleOwners(now)) {
             gate.release(stale);
             engine.disconnect(stale);
         }
@@ -106,7 +108,9 @@ final class CastServer extends NanoHTTPD {
                 if ("/api/status".equals(s.getUri())) {
                     return data(200, new JSONObject()
                             .put("ready", true)
-                            .put("occupied", gate.occupied())
+                            .put("occupied", gate.full())
+                            .put("viewers", gate.count())
+                            .put("maxViewers", gate.maxViewers())
                             .put("version", BuildConfig.VERSION_NAME));
                 }
                 return json(404, "not_found");
@@ -144,7 +148,9 @@ final class CastServer extends NanoHTTPD {
                     return data(200, new JSONObject()
                             .put("type", "answer")
                             .put("sdp", answer)
-                            .put("token", pair.token));
+                            .put("token", pair.token)
+                            .put("viewers", gate.count())
+                            .put("maxViewers", gate.maxViewers()));
                 } catch (Exception e) {
                     gate.release(pair.token);
                     engine.disconnect(pair.token);
@@ -154,11 +160,55 @@ final class CastServer extends NanoHTTPD {
             String token = body.optString("token");
             if ("/api/heartbeat".equals(s.getUri())) {
                 if (!gate.touch(token, now)) return json(401, "expired");
-                return data(200, new JSONObject().put("ok", true).put("state", engine.state));
+                return data(200, new JSONObject()
+                        .put("ok", true)
+                        .put("state", engine.state)
+                        .put("viewers", gate.count())
+                        .put("maxViewers", gate.maxViewers()));
             }
             if ("/api/leave".equals(s.getUri())) {
                 if (gate.release(token)) engine.disconnect(token);
                 return json(200, null);
+            }
+            if (s.getUri().startsWith("/api/draw/")) {
+                if (!gate.touch(token, now)) return json(401, "expired");
+                if ("/api/draw/state".equals(s.getUri())) {
+                    long since = body.optLong("since", -1L);
+                    return data(200, DrawStore.SHARED.snapshotJson(since));
+                }
+                if ("/api/draw/stroke".equals(s.getUri())) {
+                    org.json.JSONArray ptsJson = body.optJSONArray("points");
+                    if (ptsJson == null || ptsJson.length() < 2
+                            || ptsJson.length() > DrawStore.MAX_POINTS * 2) {
+                        return json(400, "bad_stroke");
+                    }
+                    float[] pts = new float[ptsJson.length()];
+                    for (int i = 0; i < ptsJson.length(); i++) {
+                        pts[i] = (float) ptsJson.optDouble(i, 0.0);
+                    }
+                    String color = body.optString("color", "#EF4444");
+                    float width = (float) body.optDouble("width", 0.008);
+                    boolean eraser = body.optBoolean("eraser", false);
+                    DrawStore.Stroke stroke = DrawStore.SHARED.addStroke(color, width, eraser, "pc", pts);
+                    if (stroke == null) return json(400, "bad_stroke");
+                    return data(200, new JSONObject()
+                            .put("ok", true)
+                            .put("id", stroke.id)
+                            .put("version", DrawStore.SHARED.version()));
+                }
+                if ("/api/draw/action".equals(s.getUri())) {
+                    String action = body.optString("action");
+                    if ("undo".equals(action)) {
+                        DrawStore.SHARED.undo("pc");
+                    } else if ("clear".equals(action)) {
+                        DrawStore.SHARED.clear();
+                    } else {
+                        return json(400, "bad_action");
+                    }
+                    return data(200, new JSONObject()
+                            .put("ok", true)
+                            .put("version", DrawStore.SHARED.version()));
+                }
             }
             return json(404, "not_found");
         } catch (Exception e) {

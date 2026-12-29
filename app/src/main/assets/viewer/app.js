@@ -1,12 +1,12 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const translations={
- vi:{subtitle:'Nhận màn hình điện thoại qua LAN',title:'Chiếu điện thoại lên máy tính',intro:'Mở HACHIHI Cast trên điện thoại, bắt đầu chia sẻ và nhập PIN.',help:'Hướng dẫn',preview:'Màn hình trực tiếp',fit:'Vừa khung',fill:'Lấp đầy',full:'Toàn màn hình',waitingTitle:'Chờ màn hình điện thoại',waitingCopy:'Nhập PIN hiển thị trong ứng dụng Android.',resolution:'Độ phân giải',jitter:'Jitter',connectTitle:'Kết nối điện thoại',pinHint:'PIN gồm 6 số, chỉ có hiệu lực trong phiên hiện tại.',pinLabel:'PIN chia sẻ',connect:'Kết nối',disconnect:'Ngắt kết nối',quick:'Kết nối nhanh',step1:'Cùng một mạng Wi-Fi/LAN.',step2:'Bật chia sẻ trong app Android.',step3:'Nhập PIN, màn hình sẽ xuất hiện.',trusted:'Chỉ dùng mạng tin cậy. PIN và ghép nối HTTP chưa được mã hóa.',free:'Miễn phí · Không quảng cáo',about:'Giới thiệu',terms:'Điều khoản',feedback:'Góp ý',close:'Đóng',checking:'Đang kiểm tra…',ready:'Sẵn sàng',busy:'Đã có máy xem',connecting:'Đang kết nối…',live:'Đang chiếu',offline:'Mất kết nối',idle:'Đã ngắt kết nối',unsupported:'Trình duyệt không hỗ trợ WebRTC. Hãy mở Chrome hoặc Edge.',pin:'PIN không đúng.',rate_limit:'Đã thử sai quá nhiều. Chờ 60 giây.',negotiation:'Không thương lượng được video. Thử lại hoặc đổi Wi-Fi.',expired:'Phiên đã hết hạn. Kết nối lại.',network:'Không thể kết nối tới điện thoại. Kiểm tra cùng Wi-Fi.',timeout:'Hết thời gian kết nối. Kiểm tra Wi-Fi hoặc tường lửa.',connectedMsg:'Đã nhận video. Bản này chưa hỗ trợ âm thanh.',pairMsg:'Đang thương lượng WebRTC trực tiếp…',helpText:'1. Bắt đầu chia sẻ trên Android và cấp quyền.\n2. Mở URL LAN trên PC.\n3. Nhập PIN. Nhấn Toàn màn hình nếu cần.\nNếu không có kết nối, kiểm tra chế độ Wi-Fi khách hoặc cách ly thiết bị.\nAndroid 14+ cần xác nhận mỗi phiên; nội dung bảo vệ có thể hiển thị đen.',aboutText:'HACHIHI Cast 1.0.1 là bản thử nghiệm truyền video Android qua WebRTC trong LAN. Không quảng cáo, không tài khoản, không máy chủ ngoài. Chỉ một thiết bị xem; chưa hỗ trợ âm thanh hoặc điều khiển. Giao diện, icon và QR được đóng gói nội bộ. Góp ý cục bộ không cần Internet; form online là tùy chọn.',termsText:'Chỉ chia sẻ nội dung có quyền. Sử dụng trong LAN tin cậy: video WebRTC được mã hóa trên đường truyền nhưng PIN và tín hiệu ghép nối qua HTTP chưa được mã hóa. Không sử dụng mạng công cộng. Viewer có thể ghi lại màn hình. Hãy dừng khi xem dữ liệu nhạy cảm. Không bảo đảm mọi thiết bị đều tương thích.'},
- en:{subtitle:'Receive your phone screen over LAN',title:'Mirror your phone to your computer',intro:'Open HACHIHI Cast on your phone, start sharing, and enter the PIN.',help:'Help',preview:'Live screen',fit:'Fit',fill:'Fill',full:'Fullscreen',waitingTitle:'Waiting for phone screen',waitingCopy:'Enter the PIN displayed in the Android app.',resolution:'Resolution',jitter:'Jitter',connectTitle:'Connect your phone',pinHint:'The six-digit PIN is valid for this session only.',pinLabel:'Sharing PIN',connect:'Connect',disconnect:'Disconnect',quick:'Quick setup',step1:'Join the same Wi-Fi/LAN.',step2:'Start sharing in the Android app.',step3:'Enter PIN to view your screen.',trusted:'Use a trusted LAN only. PIN and HTTP signaling are not encrypted.',free:'Free · No ads',about:'About',terms:'Terms',feedback:'Feedback',close:'Close',checking:'Checking…',ready:'Ready',busy:'Viewer already paired',connecting:'Connecting…',live:'Live',offline:'Connection lost',idle:'Disconnected',unsupported:'WebRTC unavailable. Open Chrome or Edge.',pin:'Incorrect PIN.',rate_limit:'Too many guesses. Wait 60 seconds.',negotiation:'Video negotiation failed. Retry or change Wi-Fi.',expired:'Session expired. Reconnect.',network:'Cannot reach the phone. Check Wi-Fi.',timeout:'Connection timed out. Check Wi-Fi or firewall.',connectedMsg:'Receiving video. Audio is not supported in this build.',pairMsg:'Negotiating a direct WebRTC connection…',helpText:'1. Start sharing and confirm on Android.\n2. Open the LAN URL on PC.\n3. Enter the PIN. Use fullscreen if desired.\nIf connection fails, check guest Wi-Fi or client isolation.\nAndroid 14+ requires per-session consent; protected content may be black.',aboutText:'HACHIHI Cast 1.0.1 is a LAN WebRTC video mirroring POC. No ads, account or external server. One viewer; no audio or remote control. The UI, icons and QR generator are packaged locally. Local feedback works offline; the online form is optional.',termsText:'Only share content you have permission to share. Use trusted LAN: WebRTC media is encrypted in transit, but PIN and signaling over HTTP are not encrypted. Avoid public networks. A viewer may record the screen. Stop before displaying sensitive data. Device compatibility is not guaranteed.'}
+ vi:{subtitle:'Nhận màn hình điện thoại qua LAN',title:'Chiếu điện thoại lên máy tính',intro:'Mở HACHIHI Cast trên điện thoại, bắt đầu chia sẻ và nhập PIN.',help:'Hướng dẫn',preview:'Màn hình trực tiếp',fit:'Vừa khung',fill:'Lấp đầy',full:'Toàn màn hình',waitingTitle:'Chờ màn hình điện thoại',waitingCopy:'Nhập PIN hiển thị trong ứng dụng Android.',resolution:'Độ phân giải',jitter:'Jitter',connectTitle:'Kết nối điện thoại',pinHint:'PIN gồm 6 số, chỉ có hiệu lực trong phiên hiện tại.',pinLabel:'PIN chia sẻ',connect:'Kết nối',disconnect:'Ngắt kết nối',quick:'Kết nối nhanh',step1:'Cùng một mạng Wi-Fi/LAN.',step2:'Bật chia sẻ trong app Android.',step3:'Nhập PIN, màn hình sẽ xuất hiện.',trusted:'Chỉ dùng mạng tin cậy. PIN và ghép nối HTTP chưa được mã hóa.',free:'Miễn phí · Không quảng cáo',about:'Giới thiệu',terms:'Điều khoản',feedback:'Góp ý',close:'Đóng',checking:'Đang kiểm tra…',ready:'Sẵn sàng',busy:'Đã đủ máy xem',connecting:'Đang kết nối…',live:'Đang chiếu',offline:'Mất kết nối',idle:'Đã ngắt kết nối',unsupported:'Trình duyệt không hỗ trợ WebRTC. Hãy mở Chrome hoặc Edge.',pin:'PIN không đúng.',rate_limit:'Đã thử sai quá nhiều. Chờ 60 giây.',negotiation:'Không thương lượng được video. Thử lại hoặc đổi Wi-Fi.',expired:'Phiên đã hết hạn. Kết nối lại.',network:'Không thể kết nối tới điện thoại. Kiểm tra cùng Wi-Fi.',timeout:'Hết thời gian kết nối. Kiểm tra Wi-Fi hoặc tường lửa.',connectedMsg:'Đã nhận video. Bản này chưa hỗ trợ âm thanh.',pairMsg:'Đang thương lượng WebRTC trực tiếp…',helpText:'1. Bắt đầu chia sẻ trên Android và cấp quyền.\n2. Mở URL LAN trên PC.\n3. Nhập PIN. Nhấn Toàn màn hình nếu cần.\nNếu không có kết nối, kiểm tra chế độ Wi-Fi khách hoặc cách ly thiết bị.\nAndroid 14+ cần xác nhận mỗi phiên; nội dung bảo vệ có thể hiển thị đen.',aboutText:'HACHIHI Cast 1.0.1 là bản thử nghiệm truyền video Android qua WebRTC trong LAN. Không quảng cáo, không tài khoản, không máy chủ ngoài. Hỗ trợ tối đa 6 thiết bị xem cùng lúc và bút vẽ 2 chiều; chưa hỗ trợ âm thanh hoặc điều khiển từ xa. Giao diện, icon và QR được đóng gói nội bộ. Góp ý cục bộ không cần Internet; form online là tùy chọn.',termsText:'Chỉ chia sẻ nội dung có quyền. Sử dụng trong LAN tin cậy: video WebRTC được mã hóa trên đường truyền nhưng PIN và tín hiệu ghép nối qua HTTP chưa được mã hóa. Không sử dụng mạng công cộng. Viewer có thể ghi lại màn hình. Hãy dừng khi xem dữ liệu nhạy cảm. Không bảo đảm mọi thiết bị đều tương thích.'},
+ en:{subtitle:'Receive your phone screen over LAN',title:'Mirror your phone to your computer',intro:'Open HACHIHI Cast on your phone, start sharing, and enter the PIN.',help:'Help',preview:'Live screen',fit:'Fit',fill:'Fill',full:'Fullscreen',waitingTitle:'Waiting for phone screen',waitingCopy:'Enter the PIN displayed in the Android app.',resolution:'Resolution',jitter:'Jitter',connectTitle:'Connect your phone',pinHint:'The six-digit PIN is valid for this session only.',pinLabel:'Sharing PIN',connect:'Connect',disconnect:'Disconnect',quick:'Quick setup',step1:'Join the same Wi-Fi/LAN.',step2:'Start sharing in the Android app.',step3:'Enter PIN to view your screen.',trusted:'Use a trusted LAN only. PIN and HTTP signaling are not encrypted.',free:'Free · No ads',about:'About',terms:'Terms',feedback:'Feedback',close:'Close',checking:'Checking…',ready:'Ready',busy:'Viewer limit reached',connecting:'Connecting…',live:'Live',offline:'Connection lost',idle:'Disconnected',unsupported:'WebRTC unavailable. Open Chrome or Edge.',pin:'Incorrect PIN.',rate_limit:'Too many guesses. Wait 60 seconds.',negotiation:'Video negotiation failed. Retry or change Wi-Fi.',expired:'Session expired. Reconnect.',network:'Cannot reach the phone. Check Wi-Fi.',timeout:'Connection timed out. Check Wi-Fi or firewall.',connectedMsg:'Receiving video. Audio is not supported in this build.',pairMsg:'Negotiating a direct WebRTC connection…',helpText:'1. Start sharing and confirm on Android.\n2. Open the LAN URL on PC.\n3. Enter the PIN. Use fullscreen if desired.\nIf connection fails, check guest Wi-Fi or client isolation.\nAndroid 14+ requires per-session consent; protected content may be black.',aboutText:'HACHIHI Cast 1.0.1 is a LAN WebRTC video mirroring POC. No ads, account or external server. Supports up to 6 concurrent viewers and 2-way drawing; no audio or remote control. The UI, icons and QR generator are packaged locally. Local feedback works offline; the online form is optional.',termsText:'Only share content you have permission to share. Use trusted LAN: WebRTC media is encrypted in transit, but PIN and signaling over HTTP are not encrypted. Avoid public networks. A viewer may record the screen. Stop before displaying sensitive data. Device compatibility is not guaranteed.'}
 };
 Object.assign(translations.vi,{
  showQr:'Mã QR địa chỉ LAN',qrTitle:'Mở địa chỉ LAN bằng QR',
- qrNote:'Quét bằng thiết bị xem khác cùng mạng LAN. QR chỉ chứa URL, vẫn cần PIN; chỉ một máy xem cùng lúc.',
+ qrNote:'Quét bằng thiết bị xem khác cùng mạng LAN. QR chỉ chứa URL, vẫn cần PIN; tối đa 6 máy xem cùng lúc.',
  qrFailed:'Không tạo được QR. Hãy sử dụng URL bên dưới.',
  feedbackNote:'Ghi nội dung và tải báo cáo cục bộ. Không tự động gửi dữ liệu ra ngoài.',
  feedbackLabel:'Nội dung góp ý',saveFeedback:'Tải báo lỗi (.txt)',onlineFeedback:'Mở form online (tùy chọn)',
@@ -15,17 +15,26 @@ Object.assign(translations.vi,{
 });
 Object.assign(translations.en,{
  showQr:'LAN address QR',qrTitle:'Open the LAN address with QR',
- qrNote:'Scan with another viewer on the same LAN. The QR contains only the URL; PIN is still required. One viewer at a time.',
+ qrNote:'Scan with another viewer on the same LAN. The QR contains only the URL; PIN is still required. Up to 6 viewers at once.',
  qrFailed:'Could not generate QR. Use the address below.',
  feedbackNote:'Enter feedback and download a local report. Nothing is sent automatically.',
  feedbackLabel:'Feedback',saveFeedback:'Download report (.txt)',onlineFeedback:'Open online form (optional)',
  savedFeedback:'Local report download requested.',feedbackRequired:'Please enter feedback.',
  onlineConfirm:'Open Google Form using the Internet? The app will not submit your entered feedback.'
 });
+Object.assign(translations.vi,{
+ drawPen:'Bút vẽ',drawEraser:'Tẩy',drawUndo:'Hoàn tác',drawClear:'Xóa',
+ sizeS:'S',sizeM:'M',sizeL:'L'
+});
+Object.assign(translations.en,{
+ drawPen:'Draw',drawEraser:'Eraser',drawUndo:'Undo',drawClear:'Clear',
+ sizeS:'S',sizeM:'M',sizeL:'L'
+});
 function readPref(k,f){try{return localStorage.getItem(k)||f}catch{return f}}
 function writePref(k,v){try{localStorage.setItem(k,v)}catch{}}
 let lang=readPref('language','vi')==='en'?'en':'vi', dark=readPref('theme','light')==='dark', fit=true;
-let pc=null,token='',state='checking',messageKey='',messageError=false,heartbeatTimer,statsTimer,deadline,attempt=0,previousStats=null,generating=false;
+let pc=null,token='',state='checking',messageKey='',messageError=false,heartbeatTimer,statsTimer,drawTimer,deadline,attempt=0,previousStats=null,generating=false,viewerCount=0,maxViewers=6;
+let drawActive=false,drawEraser=false,drawColor='#ef4444',drawWidth=0.009,drawVersion=-1,drawStrokes=[],localDrawing=false,localPoints=[];
 const tr=k=>translations[lang][k]||k;
 function updateLanguage(){
  document.documentElement.lang=lang;document.documentElement.dataset.theme=dark?'dark':'light';
@@ -35,12 +44,23 @@ function updateLanguage(){
  if($('qrDialog').open)renderQr();
 }
 function setState(s){
- state=s;$('connection').textContent=tr(s);
+ state=s;
+ let label=tr(s);
+ if(viewerCount>0&&(s==='ready'||s==='live'||s==='busy'))label+=' ('+viewerCount+'/'+maxViewers+')';
+ $('connection').textContent=label;
  $('connection').dataset.state=s==='live'?'live':['checking','connecting','busy'].includes(s)?'working':s==='offline'?'error':'idle';
 }
 function setMessage(k,error=false){messageKey=k;messageError=error;$('message').textContent=k?tr(k):'';$('message').classList.toggle('error',error)}
 function setControls(active){
  $('connect').disabled=active;$('pin').disabled=active;$('disconnect').disabled=!active;
+ setDrawControls(active);
+}
+function setDrawControls(active){
+ if(!$('drawBar'))return;
+ if(!active){drawActive=false;if($('drawCanvas'))$('drawCanvas').classList.remove('drawing');}
+ for(const id of ['drawToggle','eraserToggle','drawUndo','drawClear'])if($(id))$(id).disabled=!active;
+ if($('drawToggle')){$('drawToggle').classList.toggle('active',drawActive&&!drawEraser);$('drawToggle').setAttribute('aria-pressed',String(drawActive&&!drawEraser));}
+ if($('eraserToggle')){$('eraserToggle').classList.toggle('active',drawActive&&drawEraser);$('eraserToggle').setAttribute('aria-pressed',String(drawActive&&drawEraser));}
 }
 function resetStats(){previousStats=null;for(const id of ['resolution','fps','bitrate','jitter'])$(id).textContent='—'}
 async function api(path,body,keepalive=false){
@@ -52,7 +72,8 @@ async function api(path,body,keepalive=false){
 function leave(t){if(t)api('/api/leave',{token:t},true).catch(()=>{})}
 function cleanup(notify=true){
  attempt++;if(notify)leave(token);token='';generating=false;
- clearInterval(heartbeatTimer);clearInterval(statsTimer);clearTimeout(deadline);
+ clearInterval(heartbeatTimer);clearInterval(statsTimer);clearInterval(drawTimer);clearTimeout(deadline);
+ drawVersion=-1;drawStrokes=[];localDrawing=false;localPoints=[];renderDraw();
  const old=pc;pc=null;if(old){old.ontrack=null;old.onconnectionstatechange=null;old.close()}
  $('video').srcObject=null;$('empty').hidden=false;setControls(false);resetStats();
 }
@@ -85,11 +106,25 @@ async function connect(event){
    if(!p.localDescription.sdp.includes('a=candidate:'))throw new Error('network');
    const answer=await api('/api/offer',{pin,sdp:p.localDescription.sdp});
    if(id!==attempt){leave(answer.token);return}
-   token=answer.token;await p.setRemoteDescription({type:'answer',sdp:answer.sdp});
+   token=answer.token;
+   if(typeof answer.viewers==='number')viewerCount=answer.viewers;
+   if(typeof answer.maxViewers==='number')maxViewers=answer.maxViewers;
+   await p.setRemoteDescription({type:'answer',sdp:answer.sdp});
    if(id!==attempt)return;
    generating=false;$('pin').value='';
-   heartbeatTimer=setInterval(async()=>{if(id!==attempt||!token)return;try{await api('/api/heartbeat',{token})}catch(e){if(id===attempt)fail(e.message==='expired'?'expired':'network')}},7000);
+   heartbeatTimer=setInterval(async()=>{
+    if(id!==attempt||!token)return;
+    try{
+     const hb=await api('/api/heartbeat',{token});
+     if(id===attempt&&hb){
+      if(typeof hb.viewers==='number')viewerCount=hb.viewers;
+      if(typeof hb.maxViewers==='number')maxViewers=hb.maxViewers;
+      if(state==='live')setState('live');
+     }
+    }catch(e){if(id===attempt)fail(e.message==='expired'?'expired':'network')}
+   },7000);
    statsTimer=setInterval(()=>updateStats(p,id),1000);
+   drawTimer=setInterval(()=>pollDraw(id),300);pollDraw(id);
    if(p.connectionState!=='connected')deadline=setTimeout(()=>{if(pc===p&&p.connectionState!=='connected')fail('timeout')},15000);
  }catch(e){if(id===attempt)fail(Object.hasOwn(translations[lang],e.message)?e.message:'network')}
 }
@@ -111,7 +146,10 @@ async function refreshStatus(){
  if(pc||generating)return;
  try{
   const r=await fetch('/api/status',{cache:'no-store',signal:AbortSignal.timeout(5000)});if(!r.ok)throw Error();
-  const s=await r.json();if(!pc&&!generating)setState(s.occupied?'busy':'ready');
+  const s=await r.json();
+  if(typeof s.viewers==='number')viewerCount=s.viewers;
+  if(typeof s.maxViewers==='number')maxViewers=s.maxViewers;
+  if(!pc&&!generating)setState(s.occupied?'busy':'ready');
  }catch{if(!pc&&!generating)setState('offline')}
 }
 $('pairForm').addEventListener('submit',connect);
@@ -155,5 +193,82 @@ $('saveFeedback').addEventListener('click',()=>{
 $('onlineFeedback').addEventListener('click',()=>{
  if(window.confirm(tr('onlineConfirm')))window.open('https://forms.gle/A5tALBJdtuPisvLv5','_blank','noopener,noreferrer');
 });
+function drawCtx(){
+ const c=$('drawCanvas');if(!c)return null;
+ try{return c.getContext('2d')}catch{return null}
+}
+function syncCanvasSize(){
+ const c=$('drawCanvas');if(!c)return null;
+ const r=c.getBoundingClientRect();const w=Math.max(1,Math.round(r.width)),h=Math.max(1,Math.round(r.height));
+ if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+ return c;
+}
+function paintStroke(ctx,pts,w,h,color,widthNorm,eraser){
+ if(!Array.isArray(pts)||pts.length<2)return;
+ const shortSide=Math.max(1,Math.min(w,h));
+ ctx.save();
+ ctx.lineCap='round';ctx.lineJoin='round';
+ ctx.lineWidth=Math.max(2,Number(widthNorm||0.008)*shortSide*(eraser?2.6:1));
+ if(eraser){ctx.globalCompositeOperation='destination-out';ctx.strokeStyle='#000000';}
+ else{ctx.globalCompositeOperation='source-over';ctx.strokeStyle=/^#[0-9a-fA-F]{6}$/.test(color)?color:'#ef4444';}
+ ctx.beginPath();
+ let x0=pts[0]*w,y0=pts[1]*h;ctx.moveTo(x0,y0);
+ if(pts.length===2){ctx.lineTo(x0+0.1,y0+0.1);}
+ else{
+  for(let i=2;i<pts.length;i+=2){const x=pts[i]*w,y=pts[i+1]*h;ctx.quadraticCurveTo(x0,y0,(x0+x)/2,(y0+y)/2);x0=x;y0=y;}
+  ctx.lineTo(x0,y0);
+ }
+ ctx.stroke();ctx.restore();
+}
+function renderDraw(){
+ const c=syncCanvasSize();const ctx=drawCtx();if(!c||!ctx)return;
+ ctx.clearRect(0,0,c.width,c.height);
+ for(const s of drawStrokes)paintStroke(ctx,s.points,c.width,c.height,s.color,s.width,Boolean(s.eraser));
+ if(localDrawing&&localPoints.length>=2)paintStroke(ctx,localPoints,c.width,c.height,drawColor,drawWidth,drawEraser);
+}
+async function pollDraw(id){
+ if(id!==attempt||!token)return;
+ try{
+  const res=await api('/api/draw/state',{token,since:drawVersion});
+  if(id!==attempt||!res||typeof res.version!=='number')return;
+  if(!res.unchanged&&Array.isArray(res.strokes)){drawVersion=res.version;drawStrokes=res.strokes;renderDraw();}
+ }catch{}
+}
+function canvasPoint(e){
+ const c=$('drawCanvas');const r=c.getBoundingClientRect();
+ return [Math.max(0,Math.min(1,(e.clientX-r.left)/Math.max(1,r.width))),Math.max(0,Math.min(1,(e.clientY-r.top)/Math.max(1,r.height)))];
+}
+if($('drawToggle')){
+ $('drawToggle').addEventListener('click',()=>{if(!token)return;drawActive=!(drawActive&&!drawEraser);drawEraser=false;$('drawCanvas').classList.toggle('drawing',drawActive);setDrawControls(true)});
+ $('eraserToggle').addEventListener('click',()=>{if(!token)return;drawActive=!(drawActive&&drawEraser);drawEraser=true;$('drawCanvas').classList.toggle('drawing',drawActive);setDrawControls(true)});
+ $('drawUndo').addEventListener('click',async()=>{if(!token)return;try{await api('/api/draw/action',{token,action:'undo'});pollDraw(attempt)}catch{}});
+ $('drawClear').addEventListener('click',async()=>{if(!token)return;try{await api('/api/draw/action',{token,action:'clear'});pollDraw(attempt)}catch{}});
+ document.querySelectorAll('.swatch').forEach(b=>b.addEventListener('click',()=>{
+  drawColor=b.dataset.color||'#ef4444';drawEraser=false;
+  document.querySelectorAll('.swatch').forEach(x=>x.classList.toggle('active',x===b));
+  if(token){drawActive=true;$('drawCanvas').classList.add('drawing');setDrawControls(true);}
+ }));
+ document.querySelectorAll('.size-btn').forEach(b=>b.addEventListener('click',()=>{
+  drawWidth=Number(b.dataset.width)||0.009;
+  document.querySelectorAll('.size-btn').forEach(x=>x.classList.toggle('active',x===b));
+ }));
+ const dc=$('drawCanvas');
+ if(dc){
+  dc.addEventListener('pointerdown',e=>{if(!drawActive||!token)return;dc.setPointerCapture?.(e.pointerId);localDrawing=true;localPoints=canvasPoint(e);renderDraw();});
+  dc.addEventListener('pointermove',e=>{
+   if(!localDrawing)return;const [nx,ny]=canvasPoint(e);const len=localPoints.length;
+   if(len>=2){const dx=nx-localPoints[len-2],dy=ny-localPoints[len-1];if(dx*dx+dy*dy<0.000015)return;}
+   if(len<1200){localPoints.push(nx,ny);renderDraw();}
+  });
+  const finish=async()=>{
+   if(!localDrawing)return;localDrawing=false;const pts=localPoints.slice();localPoints=[];renderDraw();
+   if(pts.length<2||!token)return;
+   try{await api('/api/draw/stroke',{token,color:drawColor,width:drawWidth,eraser:drawEraser,points:pts});pollDraw(attempt)}catch{}
+  };
+  dc.addEventListener('pointerup',finish);dc.addEventListener('pointercancel',finish);
+  window.addEventListener('resize',renderDraw);
+ }
+}
+setDrawControls(false);
 window.addEventListener('pagehide',()=>cleanup());
 updateLanguage();refreshStatus();setInterval(refreshStatus,5000);

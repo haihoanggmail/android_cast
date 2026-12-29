@@ -25,3 +25,20 @@ main{max-width:1480px;margin:auto;padding:30px 24px 16px}.intro{display:flex;jus
 #feedbackText{box-sizing:border-box;width:100%;min-width:0;resize:vertical;border:1px solid var(--border);border-radius:10px;padding:10px;background:var(--bg);color:var(--text);font:inherit}
 .feedback-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 .feedback-actions button{white-space:normal}
+
+/* Two-way drawing canvas overlay and toolbar */
+.draw-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;touch-action:none}
+.draw-canvas.drawing{pointer-events:auto;cursor:crosshair}
+.draw-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 12px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--panel)}
+.tool-btn,.size-btn{border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:10px;padding:7px 11px;min-height:38px;font-size:13px;font-weight:650}
+.tool-btn.active,.size-btn.active{border-color:var(--blue);background:var(--blue);color:#fff}
+.tool-btn:disabled,.size-btn:disabled{opacity:.42;cursor:not-allowed}
+.swatches,.sizes{display:flex;align-items:center;gap:5px}
+.swatch{width:28px;height:28px;border-radius:999px;border:2px solid var(--border);padding:0;background:#ef4444}
+.swatch[data-color="#ef4444"]{background:#ef4444}
+.swatch[data-color="#2563eb"]{background:#2563eb}
+.swatch[data-color="#10b981"]{background:#10b981}
+.swatch[data-color="#f59e0b"]{background:#f59e0b}
+.swatch[data-color="#ffffff"]{background:#ffffff}
+.swatch.active{outline:2px solid var(--blue);outline-offset:2px}
+

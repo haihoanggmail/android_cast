@@ -18,6 +18,7 @@ public final class CastService extends Service {
     static final int PORT = 8765;
 
     static volatile boolean running = false, ready = false;
+    static volatile int viewers = 0, maxViewers = SessionGate.MAX_VIEWERS;
     static volatile String status = "IDLE", url = "", pin = "", error = "", peer = "WAITING";
 
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -54,6 +55,7 @@ public final class CastService extends Service {
         url = "";
         pin = "";
         peer = "WAITING";
+        viewers = 0;
         syncTile();
         try {
             Notification notification = notification();
@@ -145,9 +147,11 @@ public final class CastService extends Service {
                     }
                     server.tick();
                     peer = engine.state;
-                    boolean occupied = server.occupied();
-                    status = occupied ? "VIEWER" : "WAITING";
-                    if (occupied) {
+                    int count = server.viewerCount();
+                    viewers = count;
+                    maxViewers = server.maxViewers();
+                    status = count > 0 ? "VIEWER" : "WAITING";
+                    if (count > 0) {
                         idleSince = SystemClock.elapsedRealtime();
                     } else if (SystemClock.elapsedRealtime() - idleSince >= 120_000) {
                         main.post(() -> halt("IDLE_TIMEOUT"));
@@ -177,6 +181,7 @@ public final class CastService extends Service {
                     url = "";
                     pin = "";
                     peer = "WAITING";
+                    viewers = 0;
                     syncTile();
                     stopForeground(STOP_FOREGROUND_REMOVE);
                     stopSelf();
@@ -188,6 +193,7 @@ public final class CastService extends Service {
             url = "";
             pin = "";
             peer = "WAITING";
+            viewers = 0;
             syncTile();
             stopForeground(STOP_FOREGROUND_REMOVE);
             stopSelf();
@@ -199,6 +205,7 @@ public final class CastService extends Service {
         if (discovery != null) { discovery.close(); discovery = null; }
         if (server != null) { server.stop(); server = null; }
         if (engine != null) { engine.close(); engine = null; }
+        DrawStore.SHARED.resetForNewSession();
         lan = null;
     }
 
@@ -214,6 +221,7 @@ public final class CastService extends Service {
                     pin = "";
                     url = "";
                     peer = "WAITING";
+                    viewers = 0;
                     syncTile();
                 });
             } catch (RejectedExecutionException ignored) {}
