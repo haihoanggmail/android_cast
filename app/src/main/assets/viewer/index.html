@@ -15,7 +15,12 @@
 </header>
 <main>
   <section class="intro"><div><h1 data-i="title">Chiếu điện thoại lên máy tính</h1><p data-i="intro">Mở HACHIHI Cast trên điện thoại, bắt đầu chia sẻ và nhập PIN.</p></div><span class="connection" id="connection" role="status" data-state="idle">Đang kiểm tra…</span></section>
+  <nav class="view-tabs" role="tablist" aria-label="View switch">
+    <button type="button" role="tab" id="tabScreen" class="view-tab active" aria-selected="true" data-i="tabScreen">Màn hình trực tiếp</button>
+    <button type="button" role="tab" id="tabFiles" class="view-tab" aria-selected="false" data-i="tabFiles">Truyền file</button>
+  </nav>
   <div class="layout">
+    <div id="screenView">
     <section class="stage-card">
       <div class="stage-top"><span data-i="preview">Màn hình trực tiếp</span><div class="toolbar"><button id="fit" class="ghost" data-i="fit">Vừa khung</button><button class="ghost" id="fullscreen" data-i="full">Toàn màn hình</button></div></div>
       <div class="stage" id="stage">
@@ -46,6 +51,32 @@
         <div><small>FPS</small><strong id="fps">—</strong></div>
         <div><small>Bitrate</small><strong id="bitrate">—</strong></div>
         <div><small data-i="jitter">Jitter</small><strong id="jitter">—</strong></div>
+      </div>
+    </section>
+    </div>
+    <section id="filesView" class="files-view" hidden>
+      <div class="panel files-upload">
+        <h2 data-i="filesTitle">Truyền file LAN</h2>
+        <p data-i="filesHint">Gửi/nhận file trực tiếp qua Wi-Fi nội bộ (tối đa 200 MB/file). Hãy ghép nối bằng PIN trước khi truyền.</p>
+        <div class="files-form-row">
+          <input id="deviceName" type="text" maxlength="40" autocomplete="off" placeholder="Tên máy này (tùy chọn)">
+          <input id="fileInput" type="file">
+          <button type="button" class="primary" id="uploadBtn" disabled data-i="filesUploadBtn">Gửi file lên điện thoại</button>
+        </div>
+        <div class="message" id="uploadStatus" aria-live="polite"></div>
+      </div>
+      <div class="files-subtabs" role="tablist">
+        <button type="button" id="webFilesListTab" class="subtab active" role="tab" aria-selected="true">Danh sách file (0)</button>
+        <button type="button" id="webFilesHistTab" class="subtab" role="tab" aria-selected="false">Lịch sử (0)</button>
+      </div>
+      <div id="filesListPanel" class="files-panel">
+        <div id="filesList" class="files-list"></div>
+      </div>
+      <div id="filesHistPanel" class="files-panel" hidden>
+        <div class="files-hist-bar">
+          <button type="button" class="secondary" id="clearHistoryBtn" disabled data-i="filesClearHistory">Xóa lịch sử</button>
+        </div>
+        <div id="filesHistory" class="files-list"></div>
       </div>
     </section>
     <aside class="side">

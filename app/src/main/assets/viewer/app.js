@@ -24,23 +24,67 @@ Object.assign(translations.en,{
 });
 Object.assign(translations.vi,{
  drawPen:'Bút vẽ',drawEraser:'Tẩy',drawUndo:'Hoàn tác',drawClear:'Xóa',
- sizeS:'S',sizeM:'M',sizeL:'L'
+ sizeS:'S',sizeM:'M',sizeL:'L',
+ tabScreen:'Màn hình trực tiếp',tabFiles:'Truyền file',
+ filesTitle:'Truyền file LAN',
+ filesHint:'Gửi/nhận file trực tiếp qua Wi-Fi nội bộ (tối đa 200 MB/file). Hãy ghép nối bằng PIN trước khi truyền.',
+ filesDevicePlaceholder:'Tên máy này (tùy chọn)',
+ filesUploadBtn:'Gửi file lên điện thoại',
+ filesClearHistory:'Xóa lịch sử',
+ filesSubList:'Danh sách file',
+ filesSubHist:'Lịch sử',
+ filesEmptyList:'Chưa có file nào. Chọn file để gửi hoặc thêm file từ điện thoại.',
+ filesEmptyHist:'Chưa có lịch sử truyền file.',
+ filesDownload:'Tải về',filesDelete:'Xóa',
+ filesOk:'Thành công',filesFail:'Thất bại',
+ filesNeedPair:'Hãy kết nối bằng PIN trước khi truyền file.',
+ filesPickFirst:'Vui lòng chọn 1 file trước.',
+ filesTooLarge:'File vượt quá giới hạn 200 MB.',
+ filesUploading:'Đang gửi file…',
+ filesUploaded:'Đã gửi thành công: ',
+ filesUploadFail:'Gửi thất bại: ',
+ filesDownloading:'Đang tải file…',
+ filesDownloaded:'Đã tải về: ',
+ filesFrom:'Từ',filesTo:'Đến',filesReason:'Lý do'
 });
 Object.assign(translations.en,{
  drawPen:'Draw',drawEraser:'Eraser',drawUndo:'Undo',drawClear:'Clear',
- sizeS:'S',sizeM:'M',sizeL:'L'
+ sizeS:'S',sizeM:'M',sizeL:'L',
+ tabScreen:'Live screen',tabFiles:'Files',
+ filesTitle:'LAN File Transfer',
+ filesHint:'Send/receive files directly over local Wi-Fi (max 200 MB/file). Pair with PIN first.',
+ filesDevicePlaceholder:'This device name (optional)',
+ filesUploadBtn:'Send file to phone',
+ filesClearHistory:'Clear history',
+ filesSubList:'Files',
+ filesSubHist:'History',
+ filesEmptyList:'No files yet. Choose a file to upload or share from Android.',
+ filesEmptyHist:'No transfer history yet.',
+ filesDownload:'Download',filesDelete:'Delete',
+ filesOk:'Success',filesFail:'Failed',
+ filesNeedPair:'Pair with the PIN before transferring files.',
+ filesPickFirst:'Please select a file first.',
+ filesTooLarge:'File exceeds the 200 MB limit.',
+ filesUploading:'Uploading file…',
+ filesUploaded:'Uploaded: ',
+ filesUploadFail:'Upload failed: ',
+ filesDownloading:'Downloading…',
+ filesDownloaded:'Downloaded: ',
+ filesFrom:'From',filesTo:'To',filesReason:'Reason'
 });
 function readPref(k,f){try{return localStorage.getItem(k)||f}catch{return f}}
 function writePref(k,v){try{localStorage.setItem(k,v)}catch{}}
 let lang=readPref('language','vi')==='en'?'en':'vi', dark=readPref('theme','light')==='dark', fit=true;
-let pc=null,token='',state='checking',messageKey='',messageError=false,heartbeatTimer,statsTimer,drawTimer,deadline,attempt=0,previousStats=null,generating=false,viewerCount=0,maxViewers=6;
+let pc=null,token='',state='checking',messageKey='',messageError=false,heartbeatTimer,statsTimer,drawTimer,filesTimer,deadline,attempt=0,previousStats=null,generating=false,viewerCount=0,maxViewers=6;
 let drawActive=false,drawEraser=false,drawColor='#ef4444',drawWidth=0.009,drawVersion=-1,drawStrokes=[],localDrawing=false,localPoints=[];
+let filesVersion=-1,fileEntries=[],historyEntries=[],filesTab='list',activeView='screen';
 const tr=k=>translations[lang][k]||k;
 function updateLanguage(){
  document.documentElement.lang=lang;document.documentElement.dataset.theme=dark?'dark':'light';
  document.querySelectorAll('[data-i]').forEach(el=>el.textContent=tr(el.dataset.i));
  $('language').textContent=lang==='vi'?'EN':'VI';$('theme').textContent=dark?'☀':'☾';$('fit').textContent=tr(fit?'fit':'fill');
- setState(state);setMessage(messageKey,messageError);
+ if($('deviceName'))$('deviceName').placeholder=tr('filesDevicePlaceholder');
+ setState(state);setMessage(messageKey,messageError);renderFilesUi();
  if($('qrDialog').open)renderQr();
 }
 function setState(s){
@@ -54,6 +98,11 @@ function setMessage(k,error=false){messageKey=k;messageError=error;$('message').
 function setControls(active){
  $('connect').disabled=active;$('pin').disabled=active;$('disconnect').disabled=!active;
  setDrawControls(active);
+ setFileControls(active);
+}
+function setFileControls(active){
+ if($('uploadBtn'))$('uploadBtn').disabled=!active;
+ if($('clearHistoryBtn'))$('clearHistoryBtn').disabled=!active||historyEntries.length===0;
 }
 function setDrawControls(active){
  if(!$('drawBar'))return;
@@ -72,8 +121,9 @@ async function api(path,body,keepalive=false){
 function leave(t){if(t)api('/api/leave',{token:t},true).catch(()=>{})}
 function cleanup(notify=true){
  attempt++;if(notify)leave(token);token='';generating=false;
- clearInterval(heartbeatTimer);clearInterval(statsTimer);clearInterval(drawTimer);clearTimeout(deadline);
+ clearInterval(heartbeatTimer);clearInterval(statsTimer);clearInterval(drawTimer);clearInterval(filesTimer);clearTimeout(deadline);
  drawVersion=-1;drawStrokes=[];localDrawing=false;localPoints=[];renderDraw();
+ filesVersion=-1;fileEntries=[];historyEntries=[];renderFilesUi();
  const old=pc;pc=null;if(old){old.ontrack=null;old.onconnectionstatechange=null;old.close()}
  $('video').srcObject=null;$('empty').hidden=false;setControls(false);resetStats();
 }
@@ -125,6 +175,7 @@ async function connect(event){
    },7000);
    statsTimer=setInterval(()=>updateStats(p,id),1000);
    drawTimer=setInterval(()=>pollDraw(id),300);pollDraw(id);
+   filesTimer=setInterval(()=>pollFiles(id),2000);pollFiles(id);
    if(p.connectionState!=='connected')deadline=setTimeout(()=>{if(pc===p&&p.connectionState!=='connected')fail('timeout')},15000);
  }catch(e){if(id===attempt)fail(Object.hasOwn(translations[lang],e.message)?e.message:'network')}
 }
@@ -269,6 +320,175 @@ if($('drawToggle')){
   window.addEventListener('resize',renderDraw);
  }
 }
+function fmtSize(b){
+ const n=Math.max(0,Number(b)||0);
+ if(n<1024)return n+' B';
+ const kb=n/1024;if(kb<1024)return kb.toFixed(1)+' KB';
+ const mb=kb/1024;if(mb<1024)return mb.toFixed(2)+' MB';
+ return (mb/1024).toFixed(2)+' GB';
+}
+function fmtTime(ms){
+ if(!ms)return '—';
+ const d=new Date(ms),p=v=>String(v).padStart(2,'0');
+ return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
+}
+function setViewTab(v){
+ activeView=v;
+ if($('screenView'))$('screenView').hidden=v!=='screen';
+ if($('filesView'))$('filesView').hidden=v!=='files';
+ if($('tabScreen')){$('tabScreen').classList.toggle('active',v==='screen');$('tabScreen').setAttribute('aria-selected',String(v==='screen'));}
+ if($('tabFiles')){$('tabFiles').classList.toggle('active',v==='files');$('tabFiles').setAttribute('aria-selected',String(v==='files'));}
+ if(v==='files'&&token)pollFiles(attempt);
+ if(v==='screen')renderDraw();
+}
+function setFilesSubTab(t){
+ filesTab=t;
+ if($('filesListPanel'))$('filesListPanel').hidden=t!=='list';
+ if($('filesHistPanel'))$('filesHistPanel').hidden=t!=='history';
+ if($('webFilesListTab')){$('webFilesListTab').classList.toggle('active',t==='list');$('webFilesListTab').setAttribute('aria-selected',String(t==='list'));}
+ if($('webFilesHistTab')){$('webFilesHistTab').classList.toggle('active',t==='history');$('webFilesHistTab').setAttribute('aria-selected',String(t==='history'));}
+}
+function renderFilesUi(){
+ if(!$('filesList')||!$('filesHistory'))return;
+ if($('webFilesListTab'))$('webFilesListTab').textContent=tr('filesSubList')+' ('+fileEntries.length+')';
+ if($('webFilesHistTab'))$('webFilesHistTab').textContent=tr('filesSubHist')+' ('+historyEntries.length+')';
+ setFileControls(Boolean(token));
+
+ const fl=$('filesList');fl.replaceChildren();
+ if(fileEntries.length===0){
+  const e=document.createElement('div');e.className='files-empty';e.textContent=token?tr('filesEmptyList'):tr('filesNeedPair');fl.append(e);
+ }else{
+  for(const f of fileEntries){
+   const card=document.createElement('div');card.className='file-card';
+   const row=document.createElement('div');row.className='file-row';
+   const info=document.createElement('div');info.className='file-info';
+   const name=document.createElement('div');name.className='file-name';name.textContent=f.name||'file';
+   const meta=document.createElement('div');meta.className='file-meta';
+   meta.textContent=fmtSize(f.sizeBytes)+' • '+tr('filesFrom')+': '+(f.sender||'—')+' • '+fmtTime(f.addedAtMs);
+   info.append(name,meta);
+   const acts=document.createElement('div');acts.className='file-actions';
+   const dl=document.createElement('button');dl.type='button';dl.className='primary';dl.textContent=tr('filesDownload');
+   dl.addEventListener('click',()=>downloadFile(f));
+   const del=document.createElement('button');del.type='button';del.className='secondary';del.textContent=tr('filesDelete');
+   del.addEventListener('click',()=>deleteFile(f));
+   acts.append(dl,del);row.append(info,acts);card.append(row);fl.append(card);
+  }
+ }
+
+ const hl=$('filesHistory');hl.replaceChildren();
+ if(historyEntries.length===0){
+  const e=document.createElement('div');e.className='files-empty';e.textContent=token?tr('filesEmptyHist'):tr('filesNeedPair');hl.append(e);
+ }else{
+  for(const h of historyEntries){
+   const card=document.createElement('div');card.className='hist-card';
+   const top=document.createElement('div');top.className='hist-top';
+   const badge=document.createElement('span');badge.className='hist-badge '+(h.ok?'ok':'fail');
+   badge.textContent=tr(h.ok?'filesOk':'filesFail');
+   const ts=document.createElement('span');ts.className='hist-time';ts.textContent=fmtTime(h.ts);
+   top.append(badge,ts);
+   const name=document.createElement('div');name.className='file-name';
+   name.textContent=(h.fileName||'file')+' ('+fmtSize(h.sizeBytes)+')';
+   const route=document.createElement('div');route.className='hist-route';
+   route.textContent=tr('filesFrom')+': '+(h.from||'—')+' → '+tr('filesTo')+': '+(h.to||'—');
+   card.append(top,name,route);
+   if(!h.ok&&h.error){
+    const err=document.createElement('div');err.className='hist-err';err.textContent=tr('filesReason')+': '+h.error;
+    card.append(err);
+   }
+   hl.append(card);
+  }
+ }
+}
+async function pollFiles(id){
+ if(id!==attempt||!token)return;
+ try{
+  const res=await api('/api/files/state',{token,since:filesVersion});
+  if(id!==attempt||!res||typeof res.version!=='number')return;
+  if(!res.unchanged&&Array.isArray(res.files)&&Array.isArray(res.history)){
+   filesVersion=res.version;fileEntries=res.files;historyEntries=res.history;renderFilesUi();
+  }
+ }catch{}
+}
+function getDeviceName(){
+ const v=$('deviceName')?.value.trim()||'';
+ if(v)writePref('deviceName',v);
+ return v;
+}
+async function uploadFile(){
+ if(!token){setUploadMsg(tr('filesNeedPair'),true);return;}
+ const f=$('fileInput')?.files?.[0];
+ if(!f){setUploadMsg(tr('filesPickFirst'),true);return;}
+ if(f.size>200*1024*1024){setUploadMsg(tr('filesTooLarge'),true);return;}
+ setUploadMsg(tr('filesUploading'),false);
+ $('uploadBtn').disabled=true;
+ try{
+  const r=await fetch('/api/files/upload',{
+   method:'POST',
+   headers:{
+    'Content-Type':f.type||'application/octet-stream',
+    'X-Token':token,
+    'X-File-Name':encodeURIComponent(f.name||'file'),
+    'X-Device-Name':encodeURIComponent(getDeviceName())
+   },
+   body:f,cache:'no-store'
+  });
+  let payload={};try{payload=await r.json()}catch{}
+  if(!r.ok)throw new Error(payload.error||'upload_failed');
+  $('fileInput').value='';
+  setUploadMsg(tr('filesUploaded')+(payload.name||f.name),false);
+  pollFiles(attempt);
+ }catch(e){
+  setUploadMsg(tr('filesUploadFail')+(e.message||'network'),true);
+  pollFiles(attempt);
+ }finally{
+  $('uploadBtn').disabled=!token;
+ }
+}
+async function downloadFile(f){
+ if(!token)return;
+ setUploadMsg(tr('filesDownloading'),false);
+ try{
+  const r=await fetch('/api/files/download',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({token,id:f.id,deviceName:getDeviceName()}),
+   cache:'no-store'
+  });
+  if(!r.ok)throw new Error('download_failed');
+  const blob=await r.blob();
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=f.name||'file';
+  document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+  setUploadMsg(tr('filesDownloaded')+(f.name||'file'),false);
+  pollFiles(attempt);
+ }catch(e){
+  setUploadMsg(tr('filesUploadFail')+(e.message||'download_failed'),true);
+  pollFiles(attempt);
+ }
+}
+async function deleteFile(f){
+ if(!token)return;
+ try{await api('/api/files/delete',{token,id:f.id});pollFiles(attempt);}catch{}
+}
+async function clearFileHistory(){
+ if(!token)return;
+ try{await api('/api/files/clear-history',{token});pollFiles(attempt);}catch{}
+}
+function setUploadMsg(text,err){
+ const el=$('uploadStatus');if(!el)return;
+ el.textContent=text;el.classList.toggle('error',Boolean(err));
+}
+if($('tabScreen')){
+ $('tabScreen').addEventListener('click',()=>setViewTab('screen'));
+ $('tabFiles').addEventListener('click',()=>setViewTab('files'));
+ $('webFilesListTab').addEventListener('click',()=>setFilesSubTab('list'));
+ $('webFilesHistTab').addEventListener('click',()=>setFilesSubTab('history'));
+ $('uploadBtn').addEventListener('click',uploadFile);
+ $('clearHistoryBtn').addEventListener('click',clearFileHistory);
+ if($('deviceName'))$('deviceName').value=readPref('deviceName','');
+}
 setDrawControls(false);
+setFileControls(false);
 window.addEventListener('pagehide',()=>cleanup());
 updateLanguage();refreshStatus();setInterval(refreshStatus,5000);

@@ -3,6 +3,7 @@
 
     <!-- Navigation -->
     <string name="tab_share">Share</string>
+    <string name="tab_files">Files</string>
     <string name="tab_about">About</string>
 
     <!-- Header & Accessibility -->
@@ -142,4 +143,35 @@
     <string name="draw_size_l">Bold</string>
     <string name="cd_draw_back">Back to home screen</string>
     <string name="cd_draw_color">Pick ink color</string>
+
+    <!-- LAN File Transfer Tab -->
+    <string name="files_header_title">LAN File Transfer</string>
+    <string name="files_header_active">Live • %1$d/%2$d viewers connected</string>
+    <string name="files_header_waiting">Waiting for viewers • up to %1$d devices</string>
+    <string name="files_header_idle">Not sharing — history and pre-staging still available</string>
+    <string name="files_send_btn">Pick file to send</string>
+    <string name="files_subtab_list">Files (%1$d)</string>
+    <string name="files_subtab_history">History (%1$d)</string>
+    <string name="files_empty_list">No files yet. Tap \"Pick file to send\" on Android or upload from a PC/TV browser.</string>
+    <string name="files_empty_history">No transfer history yet.</string>
+    <string name="files_save_btn">Save</string>
+    <string name="files_delete_btn">Delete</string>
+    <string name="files_clear_history">Clear history</string>
+    <string name="files_dir_sent">From phone</string>
+    <string name="files_dir_received">Received</string>
+    <string name="files_route_label">From: %1$s  →  To: %2$s</string>
+    <string name="files_status_ok">Success</string>
+    <string name="files_status_fail">Failed</string>
+    <string name="files_error_reason">Reason: %1$s</string>
+    <string name="files_target_lan">All viewers (LAN)</string>
+    <string name="files_target_storage">Android storage</string>
+    <string name="files_toast_added">Added file: %1$s</string>
+    <string name="files_toast_saved">Saved to device: %1$s</string>
+    <string name="files_toast_failed">Transfer failed: %1$s</string>
+    <string name="files_toast_deleted">File removed from list</string>
+    <string name="files_toast_history_cleared">Transfer history cleared</string>
+    <string name="files_limit_note">Max 200 MB/file • Direct local Wi-Fi transfer, no Internet used</string>
+    <string name="files_picker_unavailable">Could not open the system file picker</string>
+    <string name="cd_files_save">Save file to device storage</string>
+    <string name="cd_files_delete">Remove file from list</string>
 </resources>

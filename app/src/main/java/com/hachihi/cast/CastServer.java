@@ -9,6 +9,7 @@ import java.net.InetAddress;
 import java.util.*;
 
 final class CastServer extends NanoHTTPD {
+    private final Context appContext;
     private final PeerEngine engine;
     private final Lan.Address lan;
     private final String origin, host;
@@ -19,6 +20,8 @@ final class CastServer extends NanoHTTPD {
 
     CastServer(Context context, Lan.Address lan, int port, PeerEngine engine) throws IOException {
         super(lan.host(), port);
+        this.appContext = context.getApplicationContext();
+        FileTransferStore.SHARED.init(this.appContext);
         this.engine = engine;
         this.lan = lan;
         host = lan.host() + ":" + port;
@@ -117,9 +120,16 @@ final class CastServer extends NanoHTTPD {
             }
             if (s.getMethod() != Method.POST) return json(405, "method");
             if (!origin.equals(h.get("origin"))) return json(403, "origin");
+            if (h.containsKey("transfer-encoding")) return json(400, "transfer_encoding");
+            long now = SystemClock.elapsedRealtime();
+
+            // Raw streaming upload (bypasses JSON body size limit, strictly token-authenticated).
+            if ("/api/files/upload".equals(s.getUri())) {
+                return handleFileUpload(s, h, now);
+            }
+
             String ct = h.get("content-type");
-            if (ct == null || !ct.startsWith("application/json")
-                    || h.containsKey("transfer-encoding")) {
+            if (ct == null || !ct.startsWith("application/json")) {
                 return json(400, "content_type");
             }
             int length = Integer.parseInt(h.getOrDefault("content-length", "0"));
@@ -127,7 +137,6 @@ final class CastServer extends NanoHTTPD {
             Map<String, String> files = new HashMap<>();
             s.parseBody(files);
             JSONObject body = new JSONObject(files.getOrDefault("postData", "{}"));
-            long now = SystemClock.elapsedRealtime();
             if ("/api/offer".equals(s.getUri())) {
                 if (closed) return json(503, "closed");
                 String pin = body.optString("pin"), offer = body.optString("sdp");
@@ -210,9 +219,128 @@ final class CastServer extends NanoHTTPD {
                             .put("version", DrawStore.SHARED.version()));
                 }
             }
+            if (s.getUri().startsWith("/api/files/")) {
+                if (!gate.touch(token, now)) return json(401, "expired");
+                if ("/api/files/state".equals(s.getUri())) {
+                    long since = body.optLong("since", -1L);
+                    return data(200, FileTransferStore.SHARED.snapshotJson(since));
+                }
+                if ("/api/files/download".equals(s.getUri())) {
+                    return handleFileDownload(s, body);
+                }
+                if ("/api/files/delete".equals(s.getUri())) {
+                    String id = body.optString("id");
+                    boolean ok = FileTransferStore.SHARED.removeFile(id);
+                    return data(200, new JSONObject()
+                            .put("ok", ok)
+                            .put("version", FileTransferStore.SHARED.version()));
+                }
+                if ("/api/files/clear-history".equals(s.getUri())) {
+                    FileTransferStore.SHARED.clearHistory();
+                    return data(200, new JSONObject()
+                            .put("ok", true)
+                            .put("version", FileTransferStore.SHARED.version()));
+                }
+            }
             return json(404, "not_found");
         } catch (Exception e) {
             return json(400, "invalid_request");
+        }
+    }
+
+    private String decodeHeader(Map<String, String> h, String key, String fallback) {
+        String raw = h.get(key);
+        if (raw == null || raw.trim().isEmpty()) return fallback;
+        try {
+            return java.net.URLDecoder.decode(raw, "UTF-8");
+        } catch (Exception e) {
+            return fallback;
+        }
+    }
+
+    private String viewerLabel(String requestedName, String remoteIp) {
+        String cleanIp = (remoteIp == null || remoteIp.trim().isEmpty()) ? "LAN" : remoteIp.trim();
+        if (requestedName != null && !requestedName.trim().isEmpty()) {
+            return FileTransferStore.sanitizeLabel(requestedName + " (" + cleanIp + ")", "PC (" + cleanIp + ")");
+        }
+        return "PC (" + cleanIp + ")";
+    }
+
+    private Response handleFileUpload(IHTTPSession s, Map<String, String> h, long now) {
+        String token = h.getOrDefault("x-token", "");
+        if (!gate.touch(token, now)) {
+            Response r = json(401, "expired");
+            r.addHeader("Connection", "close");
+            return r;
+        }
+        String rawName = decodeHeader(h, "x-file-name", "file");
+        String deviceName = decodeHeader(h, "x-device-name", "");
+        String mime = h.getOrDefault("content-type", "application/octet-stream");
+        String sender = viewerLabel(deviceName, s.getRemoteIpAddress());
+        String receiver = FileTransferStore.androidDeviceName();
+
+        long contentLength;
+        try {
+            contentLength = Long.parseLong(h.getOrDefault("content-length", "0"));
+        } catch (NumberFormatException e) {
+            contentLength = -1;
+        }
+        if (contentLength <= 0) {
+            FileTransferStore.SHARED.recordHistory(rawName, 0, sender, receiver, false, "Empty file");
+            Response r = json(400, "empty_file");
+            r.addHeader("Connection", "close");
+            return r;
+        }
+        if (contentLength > FileTransferStore.MAX_FILE_BYTES) {
+            FileTransferStore.SHARED.recordHistory(rawName, contentLength, sender, receiver,
+                    false, "File exceeds 200 MB limit");
+            Response r = json(413, "file_too_large");
+            r.addHeader("Connection", "close");
+            return r;
+        }
+        try {
+            FileTransferStore.FileEntry entry = FileTransferStore.SHARED.saveUploadStream(
+                    appContext, s.getInputStream(), contentLength, rawName, mime, sender, receiver);
+            Response r = data(200, new JSONObject()
+                    .put("ok", true)
+                    .put("id", entry.id)
+                    .put("name", entry.name)
+                    .put("sizeBytes", entry.sizeBytes)
+                    .put("version", FileTransferStore.SHARED.version()));
+            r.addHeader("Connection", "close");
+            return r;
+        } catch (Exception e) {
+            Response r = json(500, "upload_failed");
+            r.addHeader("Connection", "close");
+            return r;
+        }
+    }
+
+    private Response handleFileDownload(IHTTPSession s, JSONObject body) {
+        String id = body.optString("id");
+        String deviceName = body.optString("deviceName", "");
+        String target = viewerLabel(deviceName, s.getRemoteIpAddress());
+        FileTransferStore.FileEntry entry = FileTransferStore.SHARED.findFile(id);
+        if (entry == null || !entry.file.isFile()) {
+            FileTransferStore.SHARED.recordHistory("file", 0, "—", target, false, "File not found");
+            return json(404, "not_found");
+        }
+        try {
+            FileInputStream fis = new FileInputStream(entry.file);
+            long len = entry.file.length();
+            Response r = secure(newFixedLengthResponse(
+                    Response.Status.OK, "application/octet-stream", fis, len));
+            String asciiName = entry.name.replaceAll("[^A-Za-z0-9._-]", "_");
+            String utf8Name = java.net.URLEncoder.encode(entry.name, "UTF-8").replace("+", "%20");
+            r.addHeader("Content-Disposition",
+                    "attachment; filename=\"" + asciiName + "\"; filename*=UTF-8''" + utf8Name);
+            r.addHeader("Connection", "close");
+            FileTransferStore.SHARED.recordHistory(entry.name, len, entry.sender, target, true, "");
+            return r;
+        } catch (Exception e) {
+            FileTransferStore.SHARED.recordHistory(entry.name, entry.sizeBytes, entry.sender,
+                    target, false, e.getMessage());
+            return json(500, "download_failed");
         }
     }
 

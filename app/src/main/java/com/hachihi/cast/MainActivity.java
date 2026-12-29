@@ -33,17 +33,29 @@ import android.widget.TextView;
 import android.widget.Toast;
 import android.window.OnBackInvokedDispatcher;
 import com.google.zxing.common.BitMatrix;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public final class MainActivity extends Activity {
     private static final int CAPTURE = 100;
+    private static final int REQ_PICK_FILE = 101;
+    private static final int REQ_SAVE_FILE = 102;
     private static final int TAB_SHARE = 0;
-    private static final int TAB_ABOUT = 1;
+    private static final int TAB_FILES = 1;
+    private static final int TAB_ABOUT = 2;
 
     private boolean english, fullscreen, requesting, pinVisible = true, termsExpanded, initialTvFocusDone;
     private ThemeMode themeMode = ThemeMode.DAY;
     private ThemeMode lastResolvedTheme = ThemeMode.DAY;
     private int currentTab = TAB_SHARE;
+    private int filesSubTab = FilesTabBuilder.SUBTAB_LIST;
     private int savedScrollY;
+    private long lastFilesVersion = -1;
+    private String lastFilesStatus = "";
+    private int lastFilesViewers = -1;
+    private String pendingSaveFileId;
+    private LinearLayout filesContainer;
+    private final ExecutorService ioExecutor = Executors.newSingleThreadExecutor();
     private UiTheme ui;
     private SharedPreferences prefs;
     private ScrollView mainScroll;
@@ -60,6 +72,12 @@ public final class MainActivity extends Activity {
         @Override public void run() {
             if (themeMode == ThemeMode.AUTO_TIME && themeMode.resolve(MainActivity.this) != lastResolvedTheme) {
                 rebuildPreservingState();
+            } else if (currentTab == TAB_FILES) {
+                if (FileTransferStore.SHARED.version() != lastFilesVersion
+                        || !CastService.status.equals(lastFilesStatus)
+                        || CastService.viewers != lastFilesViewers) {
+                    refreshFilesTab();
+                }
             } else {
                 renderState();
             }
@@ -69,6 +87,7 @@ public final class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle saved) {
         super.onCreate(saved);
+        FileTransferStore.SHARED.init(this);
         prefs = getSharedPreferences("ui", MODE_PRIVATE);
         themeMode = ThemeMode.fromKey(
                 prefs.getString("theme_mode", null), prefs.getBoolean("dark", false));
@@ -76,6 +95,8 @@ public final class MainActivity extends Activity {
         if (saved != null) {
             requesting = saved.getBoolean("requesting", false);
             currentTab = saved.getInt("tab", TAB_SHARE);
+            filesSubTab = saved.getInt("filesSubTab", FilesTabBuilder.SUBTAB_LIST);
+            pendingSaveFileId = saved.getString("pendingSaveFileId");
             pinVisible = saved.getBoolean("pinVisible", true);
             termsExpanded = saved.getBoolean("termsExpanded", false);
             savedScrollY = saved.getInt("scrollY", 0);
@@ -114,10 +135,18 @@ public final class MainActivity extends Activity {
     @Override protected void onSaveInstanceState(Bundle out) {
         out.putBoolean("requesting", requesting);
         out.putInt("tab", currentTab);
+        out.putInt("filesSubTab", filesSubTab);
+        if (pendingSaveFileId != null) out.putString("pendingSaveFileId", pendingSaveFileId);
         out.putBoolean("pinVisible", pinVisible);
         out.putBoolean("termsExpanded", termsExpanded);
         out.putInt("scrollY", mainScroll != null ? mainScroll.getScrollY() : savedScrollY);
         super.onSaveInstanceState(out);
+    }
+
+    @Override protected void onDestroy() {
+        handler.removeCallbacks(poll);
+        ioExecutor.shutdown();
+        super.onDestroy();
     }
 
     @Override public void onConfigurationChanged(Configuration newConfig) {
@@ -230,9 +259,15 @@ public final class MainActivity extends Activity {
         scroll.addView(content);
 
         if (currentTab == TAB_SHARE) {
+            filesContainer = null;
             buildShareTab(content);
+        } else if (currentTab == TAB_FILES) {
+            clearShareRefs();
+            filesContainer = content;
+            refreshFilesTab();
         } else {
             clearShareRefs();
+            filesContainer = null;
             AboutTabBuilder.populate(content, ui, termsExpanded, new AboutTabBuilder.Callbacks() {
                 @Override public void onDial(String uri, String displayNumber) {
                     dialNumber(uri, displayNumber);
@@ -564,6 +599,8 @@ public final class MainActivity extends Activity {
         bar.setMinimumHeight(ui.dp(64));
         bar.addView(navItem(TAB_SHARE, R.drawable.ic_nav_cast, ui.str(R.string.tab_share)),
                 new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        bar.addView(navItem(TAB_FILES, R.drawable.ic_nav_files, ui.str(R.string.tab_files)),
+                new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         bar.addView(navItem(TAB_ABOUT, R.drawable.ic_nav_info, ui.str(R.string.tab_about)),
                 new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         wrapper.addView(bar, new LinearLayout.LayoutParams(
@@ -743,6 +780,57 @@ public final class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int req, int result, Intent data) {
         super.onActivityResult(req, result, data);
+        if (req == REQ_PICK_FILE) {
+            if (result != RESULT_OK || data == null || data.getData() == null) return;
+            final Uri pickedUri = data.getData();
+            final String target = ui.str(R.string.files_target_lan);
+            ioExecutor.execute(() -> {
+                try {
+                    FileTransferStore.FileEntry entry =
+                            FileTransferStore.SHARED.addFromAndroid(this, pickedUri, target);
+                    handler.post(() -> {
+                        Toast.makeText(this, ui.str(R.string.files_toast_added, entry.name),
+                                Toast.LENGTH_SHORT).show();
+                        if (currentTab == TAB_FILES) refreshFilesTab();
+                    });
+                } catch (Exception e) {
+                    String err = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+                    handler.post(() -> {
+                        Toast.makeText(this, ui.str(R.string.files_toast_failed, err),
+                                Toast.LENGTH_LONG).show();
+                        if (currentTab == TAB_FILES) refreshFilesTab();
+                    });
+                }
+            });
+            return;
+        }
+        if (req == REQ_SAVE_FILE) {
+            final String fileId = pendingSaveFileId;
+            pendingSaveFileId = null;
+            if (result != RESULT_OK || data == null || data.getData() == null || fileId == null) return;
+            final Uri destUri = data.getData();
+            final String target = ui.str(R.string.files_target_storage);
+            ioExecutor.execute(() -> {
+                try {
+                    FileTransferStore.FileEntry entry = FileTransferStore.SHARED.findFile(fileId);
+                    String displayName = entry == null ? "file" : entry.name;
+                    FileTransferStore.SHARED.exportToAndroidUri(this, fileId, destUri, target);
+                    handler.post(() -> {
+                        Toast.makeText(this, ui.str(R.string.files_toast_saved, displayName),
+                                Toast.LENGTH_SHORT).show();
+                        if (currentTab == TAB_FILES) refreshFilesTab();
+                    });
+                } catch (Exception e) {
+                    String err = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+                    handler.post(() -> {
+                        Toast.makeText(this, ui.str(R.string.files_toast_failed, err),
+                                Toast.LENGTH_LONG).show();
+                        if (currentTab == TAB_FILES) refreshFilesTab();
+                    });
+                }
+            });
+            return;
+        }
         if (req != CAPTURE) return;
         requesting = false;
         if (result == RESULT_OK && data != null) {
@@ -760,6 +848,63 @@ public final class MainActivity extends Activity {
             Toast.makeText(this, ui.str(R.string.toast_capture_denied), Toast.LENGTH_SHORT).show();
         }
         renderState();
+    }
+
+    private void refreshFilesTab() {
+        if (filesContainer == null || ui == null) return;
+        lastFilesVersion = FileTransferStore.SHARED.version();
+        lastFilesStatus = CastService.status;
+        lastFilesViewers = CastService.viewers;
+        FilesTabBuilder.populate(filesContainer, ui, filesSubTab, new FilesTabBuilder.Callbacks() {
+            @Override public void onPickFileToSend() {
+                pickFileToSend();
+            }
+            @Override public void onSaveFile(FileTransferStore.FileEntry entry) {
+                saveFileToDevice(entry);
+            }
+            @Override public void onDeleteFile(FileTransferStore.FileEntry entry) {
+                FileTransferStore.SHARED.removeFile(entry.id);
+                Toast.makeText(MainActivity.this,
+                        ui.str(R.string.files_toast_deleted), Toast.LENGTH_SHORT).show();
+                refreshFilesTab();
+            }
+            @Override public void onClearHistory() {
+                FileTransferStore.SHARED.clearHistory();
+                Toast.makeText(MainActivity.this,
+                        ui.str(R.string.files_toast_history_cleared), Toast.LENGTH_SHORT).show();
+                refreshFilesTab();
+            }
+            @Override public void onSubTabChanged(int subTab) {
+                filesSubTab = subTab;
+                refreshFilesTab();
+            }
+        });
+    }
+
+    private void pickFileToSend() {
+        try {
+            Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                    .addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType("*/*");
+            startActivityForResult(intent, REQ_PICK_FILE);
+        } catch (Exception e) {
+            Toast.makeText(this, ui.str(R.string.files_picker_unavailable), Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void saveFileToDevice(FileTransferStore.FileEntry entry) {
+        try {
+            pendingSaveFileId = entry.id;
+            Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT)
+                    .addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType(entry.mime == null || entry.mime.isEmpty()
+                            ? "application/octet-stream" : entry.mime)
+                    .putExtra(Intent.EXTRA_TITLE, entry.name);
+            startActivityForResult(intent, REQ_SAVE_FILE);
+        } catch (Exception e) {
+            pendingSaveFileId = null;
+            Toast.makeText(this, ui.str(R.string.files_picker_unavailable), Toast.LENGTH_LONG).show();
+        }
     }
 
     private void copyToClipboard(String label, String value) {

@@ -3,6 +3,7 @@
 
     <!-- Navigation -->
     <string name="tab_share">Chia sẻ</string>
+    <string name="tab_files">Truyền file</string>
     <string name="tab_about">Giới thiệu</string>
 
     <!-- Header & Accessibility -->
@@ -142,4 +143,35 @@
     <string name="draw_size_l">Đậm</string>
     <string name="cd_draw_back">Quay lại màn hình chính</string>
     <string name="cd_draw_color">Chọn màu vẽ</string>
+
+    <!-- LAN File Transfer Tab -->
+    <string name="files_header_title">Truyền file LAN</string>
+    <string name="files_header_active">Đang chia sẻ • %1$d/%2$d máy xem</string>
+    <string name="files_header_waiting">Chờ máy xem kết nối • tối đa %1$d máy</string>
+    <string name="files_header_idle">Chưa bật chia sẻ — vẫn xem lại lịch sử và chọn sẵn file được</string>
+    <string name="files_send_btn">Chọn file gửi</string>
+    <string name="files_subtab_list">Danh sách file (%1$d)</string>
+    <string name="files_subtab_history">Lịch sử (%1$d)</string>
+    <string name="files_empty_list">Chưa có file nào. Bấm \"Chọn file gửi\" trên điện thoại hoặc tải file từ trình duyệt PC/TV.</string>
+    <string name="files_empty_history">Chưa có lịch sử truyền file.</string>
+    <string name="files_save_btn">Lưu</string>
+    <string name="files_delete_btn">Xóa</string>
+    <string name="files_clear_history">Xóa lịch sử</string>
+    <string name="files_dir_sent">Từ máy này</string>
+    <string name="files_dir_received">Đã nhận</string>
+    <string name="files_route_label">Từ: %1$s  →  Đến: %2$s</string>
+    <string name="files_status_ok">Thành công</string>
+    <string name="files_status_fail">Thất bại</string>
+    <string name="files_error_reason">Lý do: %1$s</string>
+    <string name="files_target_lan">Tất cả máy xem (LAN)</string>
+    <string name="files_target_storage">Bộ nhớ Android</string>
+    <string name="files_toast_added">Đã thêm file: %1$s</string>
+    <string name="files_toast_saved">Đã lưu file về máy: %1$s</string>
+    <string name="files_toast_failed">Thao tác thất bại: %1$s</string>
+    <string name="files_toast_deleted">Đã xóa file khỏi danh sách</string>
+    <string name="files_toast_history_cleared">Đã xóa lịch sử truyền file</string>
+    <string name="files_limit_note">Tối đa 200 MB/file • Truyền trực tiếp qua Wi-Fi nội bộ, không qua Internet</string>
+    <string name="files_picker_unavailable">Không mở được trình chọn tệp hệ thống</string>
+    <string name="cd_files_save">Lưu file về bộ nhớ máy</string>
+    <string name="cd_files_delete">Xóa file khỏi danh sách</string>
 </resources>

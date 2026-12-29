@@ -107,6 +107,7 @@ public final class CastService extends Service {
     private void initialize(Intent consent, int quality) {
         try {
             if (stopping) return;
+            FileTransferStore.SHARED.init(this);
             lan = Lan.find(this);
             if (lan == null) throw new IllegalStateException("NO_WIFI_IPV4");
             Point p = displaySize();
