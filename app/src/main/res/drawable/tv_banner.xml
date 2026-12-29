@@ -1,0 +1,40 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="320dp"
+    android:height="180dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+    <!-- Branded background gradient -->
+    <path android:pathData="M0,0 H320 V180 H0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="0"
+                android:startY="0"
+                android:endX="320"
+                android:endY="180"
+                android:type="linear">
+                <item android:color="#0284C7" android:offset="0" />
+                <item android:color="#0C4A6E" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Subtle concentric decorative signal arcs -->
+    <path
+        android:fillColor="#14FFFFFF"
+        android:pathData="M0,180 L0,90 A90,90 0,0 1,90,180 Z" />
+    <path
+        android:fillColor="#12FFFFFF"
+        android:pathData="M0,180 L0,40 A140,140 0,0 1,140,180 Z" />
+    <path
+        android:fillColor="#10FFFFFF"
+        android:pathData="M240,0 A100,100 0,0 0,320,80 L320,0 Z" />
+
+    <!-- Centered rounded tile badge with crisp Cast symbol -->
+    <path
+        android:fillColor="#1EFFFFFF"
+        android:pathData="M114,44 H206 Q218,44 218,56 V124 Q218,136 206,136 H114 Q102,136 102,124 V56 Q102,44 114,44 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M122,60 H198 V116 H160 V108 H190 V68 H130 V76 H122 Z M122,84 A36,36 0,0 1,158,120 H150 A28,28 0,0 0,122,92 Z M122,98 A22,22 0,0 1,144,120 H136 A14,14 0,0 0,122,106 Z M122,112 H130 V120 H122 Z" />
+</vector>

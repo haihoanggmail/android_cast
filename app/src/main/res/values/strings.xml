@@ -1,0 +1,127 @@
+<resources>
+    <string name="app_name">HACHIHI Cast</string>
+
+    <!-- Navigation -->
+    <string name="tab_share">Chia sẻ</string>
+    <string name="tab_about">Giới thiệu</string>
+
+    <!-- Header & Accessibility -->
+    <string name="lang_switch_label">EN</string>
+    <string name="cd_language">Đổi ngôn ngữ sang tiếng Anh</string>
+    <string name="cd_theme_dark">Chuyển sang giao diện tối</string>
+    <string name="cd_theme_light">Chuyển sang giao diện sáng</string>
+    <string name="cd_theme_selector">Chọn chủ đề giao diện</string>
+    <string name="theme_menu_title">Chủ đề giao diện</string>
+    <string name="theme_day">Ban ngày</string>
+    <string name="theme_night">Ban đêm</string>
+    <string name="theme_dawn">Bình minh</string>
+    <string name="theme_dusk">Hoàng hôn</string>
+    <string name="theme_auto_time">Tự động theo giờ</string>
+    <string name="theme_system">Theo hệ thống</string>
+    <string name="theme_auto_hint">06–11h Bình minh · 11–17h Ban ngày · 17–20h Hoàng hôn · 20–06h Ban đêm</string>
+    <string name="theme_selected_suffix">Đang chọn</string>
+    <string name="cd_fullscreen">Bật toàn màn hình</string>
+    <string name="cd_exit_fullscreen">Thoát toàn màn hình</string>
+    <string name="cd_show_pin">Hiện mã PIN</string>
+    <string name="cd_hide_pin">Ẩn mã PIN</string>
+    <string name="cd_app_icon">Biểu tượng HACHIHI Cast</string>
+    <string name="cd_qr_image">Mã QR địa chỉ LAN</string>
+    <string name="cd_expand_terms">Mở rộng điều khoản sử dụng</string>
+    <string name="cd_collapse_terms">Thu gọn điều khoản sử dụng</string>
+    <string name="cd_quality_dropdown">Chọn chất lượng hình ảnh</string>
+    <string name="cd_dial_phone">Mở trình gọi điện</string>
+
+    <!-- Main Screen (Share Tab) -->
+    <string name="hero_title">Chiếu màn hình lên máy tính</string>
+    <string name="hero_subtitle">Cùng mạng Wi-Fi • PC chỉ cần trình duyệt</string>
+
+    <string name="status_idle">Chưa chia sẻ</string>
+    <string name="status_starting">Đang khởi tạo…</string>
+    <string name="status_waiting">Đang chờ PC kết nối</string>
+    <string name="status_viewer">Đã ghép nối</string>
+    <string name="status_stopping">Đang dừng…</string>
+
+    <string name="address_placeholder">Địa chỉ PC sẽ hiện ở đây</string>
+    <string name="pin_label">PIN</string>
+    <string name="pin_hidden_dots">• • • • • •</string>
+    <string name="pin_auto_hint">(Tự tạo khi bắt đầu)</string>
+
+    <string name="details_idle">Không dùng máy chủ ngoài. Chỉ chia sẻ trên LAN tin cậy. Tự dừng sau 2 phút không có máy xem.</string>
+    <string name="details_webrtc">Trạng thái WebRTC: %1$s</string>
+    <string name="details_diagnostics">Chẩn đoán: %1$s</string>
+
+    <string name="action_copy_url">Sao chép URL</string>
+    <string name="action_share_url">Chia sẻ URL</string>
+    <string name="action_show_qr">Hiển thị QR địa chỉ LAN</string>
+    <string name="action_start_cast">BẮT ĐẦU CHIA SẺ</string>
+    <string name="action_stop_cast">DỪNG CHIA SẺ</string>
+
+    <string name="quality_title">Chất lượng hình ảnh</string>
+    <string name="quality_economy">Tiết kiệm • 960 px / 20 fps</string>
+    <string name="quality_balanced">Cân bằng • 1280 px / 30 fps</string>
+    <string name="quality_high">Cao • 1920 px / 30 fps</string>
+
+    <string name="connect_section_title">Cách kết nối</string>
+    <string name="connect_step_1">Bấm Bắt đầu và xác nhận quyền chia sẻ của Android.</string>
+    <string name="connect_step_2">Trên PC, mở địa chỉ hiển thị bằng Chrome hoặc Edge.</string>
+    <string name="connect_step_3">Nhập mã PIN gồm 6 số và bấm Kết nối.</string>
+    <string name="connect_more_link">Xem hướng dẫn chi tiết →</string>
+
+    <!-- Dialogs & Toasts -->
+    <string name="no_wifi_title">Chưa có Wi-Fi</string>
+    <string name="no_wifi_message">Hãy kết nối điện thoại và PC vào cùng mạng Wi-Fi có IPv4.</string>
+    <string name="ok">OK</string>
+    <string name="close">Đóng</string>
+    <string name="cancel">Hủy</string>
+    <string name="open">Mở</string>
+
+    <string name="toast_capture_open_failed">Không mở được quyền ghi màn hình</string>
+    <string name="toast_capture_denied">Bạn chưa cho phép chia sẻ</string>
+    <string name="toast_url_copied">Đã sao chép URL</string>
+    <string name="toast_qr_failed">Không tạo được QR. Hãy sao chép URL.</string>
+    <string name="toast_dialer_unavailable">Không mở được ứng dụng điện thoại. Đã sao chép số: %1$s</string>
+    <string name="toast_browser_unavailable">Không tìm thấy trình duyệt. Đã sao chép đường dẫn form.</string>
+    <string name="toast_diag_copied">Đã sao chép thông tin chẩn đoán</string>
+    <string name="share_chooser_title">Chia sẻ địa chỉ LAN</string>
+
+    <string name="qr_dialog_title">QR địa chỉ LAN</string>
+    <string name="qr_dialog_note">Quét từ thiết bị xem cùng mạng LAN. QR chỉ chứa URL, vẫn cần nhập PIN.</string>
+
+    <!-- About & Guide Tab -->
+    <string name="about_header_title">Giới thiệu &amp; Hướng dẫn</string>
+    <string name="about_header_subtitle">Thông tin ứng dụng, mẹo kết nối và hỗ trợ kỹ thuật</string>
+
+    <string name="card_overview_title">Tổng quan &amp; Hướng dẫn nhanh</string>
+    <string name="card_overview_desc">Chia sẻ màn hình điện thoại lên PC qua mạng LAN/Wi-Fi nội bộ, không qua máy chủ ngoài.</string>
+    <string name="about_step_1">Kết nối điện thoại và PC vào cùng mạng Wi-Fi nội bộ.</string>
+    <string name="about_step_2">Tại tab Chia sẻ, bấm Bắt đầu và xác nhận quyền ghi màn hình trên Android.</string>
+    <string name="about_step_3">Mở URL trên Chrome/Edge của PC (hoặc quét QR) và nhập PIN gồm 6 số.</string>
+    <string name="about_tips_title">Mẹo khắc phục nhanh</string>
+    <string name="about_tips_body">• Kiểm tra điện thoại và PC cùng dải Wi-Fi (tránh dùng mạng khách có cách ly thiết bị).\n• Tắt AP Isolation trên router hoặc tạm tắt VPN nếu PC không mở được địa chỉ LAN.\n• Có thể thêm ô HACHIHI Cast vào Quick Settings để bật nhanh.\n• Bản này chưa hỗ trợ âm thanh hoặc điều khiển từ PC; nội dung DRM có thể hiển thị đen.</string>
+
+    <string name="card_info_title">Thông tin ứng dụng &amp; Hỗ trợ</string>
+    <string name="info_version_label">Phiên bản</string>
+    <string name="info_version_value">%1$s (%2$d)</string>
+    <string name="info_org_label">Đơn vị phát triển</string>
+    <string name="info_org_value">Phòng kỹ thuật hachihi.vn</string>
+    <string name="info_hotline_label">Hotline kỹ thuật</string>
+    <string name="info_hotline_display">0933 842 126</string>
+    <string name="info_hotline_uri">tel:0933842126</string>
+    <string name="info_support_label">Support by</string>
+    <string name="info_support_display">Hải Hoàng – 09-1800-1944</string>
+    <string name="info_support_uri">tel:0918001944</string>
+    <string name="info_tap_to_call">Chạm để gọi</string>
+
+    <string name="card_feedback_title">Phản hồi / Báo lỗi</string>
+    <string name="card_feedback_desc">Gửi góp ý hoặc báo lỗi qua Google Form. Bạn có thể sao chép sẵn thông tin phiên bản và thiết bị để tiện kiểm tra.</string>
+    <string name="feedback_form_url">https://forms.gle/A5tALBJdtuPisvLv5</string>
+    <string name="action_send_feedback">Gửi phản hồi / Báo lỗi</string>
+    <string name="action_copy_diagnostics">Sao chép thông tin chẩn đoán</string>
+    <string name="feedback_confirm_title">Mở Google Form</string>
+    <string name="feedback_confirm_message">Mở biểu mẫu phản hồi trong trình duyệt ngoài? Ứng dụng không tự động gửi dữ liệu.</string>
+
+    <string name="card_terms_title">Điều khoản sử dụng</string>
+    <string name="card_terms_body">• Chỉ truyền nội bộ trên mạng LAN tin cậy. PIN và tín hiệu ghép nối qua HTTP chưa được mã hóa.\n• Ứng dụng không thu thập, không lưu trữ hình ảnh hay video lên cloud.\n• Phiên chia sẻ tự động dừng sau 2 phút không có thiết bị xem.\n• Miễn trừ trách nhiệm khi người dùng tự chia sẻ qua mạng công cộng. Bên xem có thể ghi lại hình ảnh trên màn hình.\n• Chỉ chia sẻ nội dung bạn có quyền hợp pháp. Hãy dừng chia sẻ trước khi mở thông tin nhạy cảm.\n• Không cam kết tương thích với mọi thiết bị Android và trình duyệt.</string>
+
+    <string name="about_footer">HACHIHI Cast %1$s (%2$d) • Miễn phí · Không quảng cáo · LAN</string>
+</resources>

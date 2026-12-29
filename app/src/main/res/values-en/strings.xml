@@ -1,0 +1,127 @@
+<resources>
+    <string name="app_name">HACHIHI Cast</string>
+
+    <!-- Navigation -->
+    <string name="tab_share">Share</string>
+    <string name="tab_about">About</string>
+
+    <!-- Header & Accessibility -->
+    <string name="lang_switch_label">VI</string>
+    <string name="cd_language">Switch language to Vietnamese</string>
+    <string name="cd_theme_dark">Switch to dark theme</string>
+    <string name="cd_theme_light">Switch to light theme</string>
+    <string name="cd_theme_selector">Choose theme</string>
+    <string name="theme_menu_title">Appearance theme</string>
+    <string name="theme_day">Day</string>
+    <string name="theme_night">Night</string>
+    <string name="theme_dawn">Dawn</string>
+    <string name="theme_dusk">Dusk</string>
+    <string name="theme_auto_time">Auto by time</string>
+    <string name="theme_system">Follow system</string>
+    <string name="theme_auto_hint">06–11 Dawn · 11–17 Day · 17–20 Dusk · 20–06 Night</string>
+    <string name="theme_selected_suffix">Selected</string>
+    <string name="cd_fullscreen">Enter fullscreen</string>
+    <string name="cd_exit_fullscreen">Exit fullscreen</string>
+    <string name="cd_show_pin">Show PIN</string>
+    <string name="cd_hide_pin">Hide PIN</string>
+    <string name="cd_app_icon">HACHIHI Cast icon</string>
+    <string name="cd_qr_image">LAN address QR code</string>
+    <string name="cd_expand_terms">Expand terms of use</string>
+    <string name="cd_collapse_terms">Collapse terms of use</string>
+    <string name="cd_quality_dropdown">Select video quality</string>
+    <string name="cd_dial_phone">Open phone dialer</string>
+
+    <!-- Main Screen (Share Tab) -->
+    <string name="hero_title">Mirror screen to PC</string>
+    <string name="hero_subtitle">Same Wi-Fi • Browser only on PC</string>
+
+    <string name="status_idle">Not sharing</string>
+    <string name="status_starting">Starting…</string>
+    <string name="status_waiting">Waiting for PC</string>
+    <string name="status_viewer">Viewer paired</string>
+    <string name="status_stopping">Stopping…</string>
+
+    <string name="address_placeholder">PC address appears here</string>
+    <string name="pin_label">PIN</string>
+    <string name="pin_hidden_dots">• • • • • •</string>
+    <string name="pin_auto_hint">(Auto-generated on start)</string>
+
+    <string name="details_idle">No external servers. Use trusted LAN only. Stops automatically after 2 min without a viewer.</string>
+    <string name="details_webrtc">WebRTC status: %1$s</string>
+    <string name="details_diagnostics">Diagnostics: %1$s</string>
+
+    <string name="action_copy_url">Copy URL</string>
+    <string name="action_share_url">Share URL</string>
+    <string name="action_show_qr">Show LAN QR code</string>
+    <string name="action_start_cast">START SHARING</string>
+    <string name="action_stop_cast">STOP SHARING</string>
+
+    <string name="quality_title">Video quality</string>
+    <string name="quality_economy">Economy • 960 px / 20 fps</string>
+    <string name="quality_balanced">Balanced • 1280 px / 30 fps</string>
+    <string name="quality_high">High • 1920 px / 30 fps</string>
+
+    <string name="connect_section_title">How to connect</string>
+    <string name="connect_step_1">Tap Start and confirm the Android screen capture prompt.</string>
+    <string name="connect_step_2">On your PC, open the displayed URL in Chrome or Edge.</string>
+    <string name="connect_step_3">Enter the 6-digit PIN and connect.</string>
+    <string name="connect_more_link">View detailed guide →</string>
+
+    <!-- Dialogs & Toasts -->
+    <string name="no_wifi_title">No Wi-Fi</string>
+    <string name="no_wifi_message">Connect your phone and PC to the same Wi-Fi network with IPv4.</string>
+    <string name="ok">OK</string>
+    <string name="close">Close</string>
+    <string name="cancel">Cancel</string>
+    <string name="open">Open</string>
+
+    <string name="toast_capture_open_failed">Could not request screen capture</string>
+    <string name="toast_capture_denied">Screen capture not approved</string>
+    <string name="toast_url_copied">URL copied</string>
+    <string name="toast_qr_failed">Could not generate QR. Copy the URL instead.</string>
+    <string name="toast_dialer_unavailable">Could not open dialer. Number copied: %1$s</string>
+    <string name="toast_browser_unavailable">No browser found. Form link copied to clipboard.</string>
+    <string name="toast_diag_copied">Diagnostics copied</string>
+    <string name="share_chooser_title">Share LAN address</string>
+
+    <string name="qr_dialog_title">LAN address QR</string>
+    <string name="qr_dialog_note">Scan with a viewer on the same LAN. QR contains the URL only; PIN is still required.</string>
+
+    <!-- About & Guide Tab -->
+    <string name="about_header_title">About &amp; Guide</string>
+    <string name="about_header_subtitle">App information, setup tips, and technical support</string>
+
+    <string name="card_overview_title">Overview &amp; Quick Guide</string>
+    <string name="card_overview_desc">Share your phone screen to a PC over local LAN/Wi-Fi with no external servers.</string>
+    <string name="about_step_1">Connect your phone and PC to the same local Wi-Fi network.</string>
+    <string name="about_step_2">In the Share tab, tap Start and approve Android screen capture.</string>
+    <string name="about_step_3">Open the URL in Chrome/Edge on your PC (or scan QR) and enter the 6-digit PIN.</string>
+    <string name="about_tips_title">Troubleshooting tips</string>
+    <string name="about_tips_body">• Ensure both devices share the same Wi-Fi (avoid isolated guest networks).\n• Disable AP Isolation on your router or pause VPN if the PC cannot reach the LAN URL.\n• You can add the HACHIHI Cast tile to Android Quick Settings.\n• Audio and remote control are not supported yet; DRM-protected content may appear black.</string>
+
+    <string name="card_info_title">App Info &amp; Support</string>
+    <string name="info_version_label">Version</string>
+    <string name="info_version_value">%1$s (%2$d)</string>
+    <string name="info_org_label">Organization</string>
+    <string name="info_org_value">Technical Dept · hachihi.vn</string>
+    <string name="info_hotline_label">Technical hotline</string>
+    <string name="info_hotline_display">0933 842 126</string>
+    <string name="info_hotline_uri">tel:0933842126</string>
+    <string name="info_support_label">Support by</string>
+    <string name="info_support_display">Hải Hoàng – 09-1800-1944</string>
+    <string name="info_support_uri">tel:0918001944</string>
+    <string name="info_tap_to_call">Tap to call</string>
+
+    <string name="card_feedback_title">Feedback / Report Bug</string>
+    <string name="card_feedback_desc">Send feedback or bug reports via Google Form. You can copy version and device details first to help troubleshooting.</string>
+    <string name="feedback_form_url">https://forms.gle/A5tALBJdtuPisvLv5</string>
+    <string name="action_send_feedback">Send Feedback / Report Bug</string>
+    <string name="action_copy_diagnostics">Copy diagnostics info</string>
+    <string name="feedback_confirm_title">Open Google Form</string>
+    <string name="feedback_confirm_message">Open the feedback form in an external browser? Nothing is submitted automatically.</string>
+
+    <string name="card_terms_title">Terms of Use</string>
+    <string name="card_terms_body">• Local LAN only on trusted networks. PIN and HTTP signaling are unencrypted.\n• The app does not collect or store images or video on any cloud server.\n• Sharing automatically stops after 2 minutes without a viewer.\n• No liability is assumed when users share over public networks. Viewers may record your screen.\n• Share only content you are authorized to display. Stop sharing before viewing sensitive data.\n• Compatibility across all Android devices and browsers is not guaranteed.</string>
+
+    <string name="about_footer">HACHIHI Cast %1$s (%2$d) • Free · No ads · LAN</string>
+</resources>
