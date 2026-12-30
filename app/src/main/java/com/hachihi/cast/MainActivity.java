@@ -16,6 +16,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -44,7 +45,7 @@ public final class MainActivity extends Activity {
     private static final int TAB_FILES = 1;
     private static final int TAB_ABOUT = 2;
 
-    private boolean english, fullscreen, requesting, pinVisible = true, termsExpanded, initialTvFocusDone;
+    private boolean english, fullscreen, requesting, pinVisible = true, termsExpanded, initialTvFocusDone, pendingOverlayStart;
     private ThemeMode themeMode = ThemeMode.DAY;
     private ThemeMode lastResolvedTheme = ThemeMode.DAY;
     private int currentTab = TAB_SHARE;
@@ -62,9 +63,9 @@ public final class MainActivity extends Activity {
     private PopupWindow themeMenu;
 
     private TextView stateBadge, addressView, pinValueView, pinHintView, detailsView;
-    private LinearLayout pinToggleBtn, copyBtn, shareBtn, copyPinBtn, qrBtn, ctaBtn;
-    private ImageView pinToggleIcon, ctaIcon;
-    private TextView ctaLabel;
+    private LinearLayout pinToggleBtn, copyBtn, shareBtn, copyPinBtn, qrBtn, ctaBtn, overlayDrawBtn;
+    private ImageView pinToggleIcon, ctaIcon, overlayDrawIcon;
+    private TextView ctaLabel, overlayDrawLabel;
     private Spinner qualitySpinner;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -169,6 +170,16 @@ public final class MainActivity extends Activity {
 
     @Override public void onResume() {
         super.onResume();
+        if (pendingOverlayStart) {
+            pendingOverlayStart = false;
+            if (Settings.canDrawOverlays(this)) {
+                prefs.edit().putBoolean("overlay_auto", true).apply();
+                startOverlayService(DrawOverlayService.ACTION_SHOW);
+                Toast.makeText(this, ui.str(R.string.draw_overlay_started), Toast.LENGTH_SHORT).show();
+            } else {
+                Toast.makeText(this, ui.str(R.string.draw_overlay_perm_missing), Toast.LENGTH_LONG).show();
+            }
+        }
         if (themeMode.resolve(this) != lastResolvedTheme) {
             rebuildPreservingState();
         }
@@ -556,11 +567,30 @@ public final class MainActivity extends Activity {
             }
         });
         ui.add(controls, ctaBtn, 16);
+
+        overlayDrawBtn = ui.row();
+        overlayDrawBtn.setGravity(Gravity.CENTER);
+        overlayDrawBtn.setMinimumHeight(ui.dp(50));
+        overlayDrawBtn.setPadding(ui.dp(14), ui.dp(10), ui.dp(14), ui.dp(10));
+        overlayDrawBtn.setClickable(true);
+        overlayDrawBtn.setFocusable(true);
+        overlayDrawIcon = new ImageView(this);
+        overlayDrawIcon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        LinearLayout.LayoutParams ovIconLp = new LinearLayout.LayoutParams(ui.dp(20), ui.dp(20));
+        ovIconLp.setMarginEnd(ui.dp(8));
+        overlayDrawBtn.addView(overlayDrawIcon, ovIconLp);
+        overlayDrawLabel = ui.text("", 14, ui.fg, true);
+        overlayDrawLabel.setGravity(Gravity.CENTER);
+        overlayDrawBtn.addView(overlayDrawLabel);
+        overlayDrawBtn.setOnClickListener(v -> toggleOverlayDraw());
+        updateOverlayDrawButton();
+        ui.add(controls, overlayDrawBtn, 10);
+
         LinearLayout openDrawBtn = ui.outlinedActionButton(
                 R.drawable.ic_brush,
-                ui.str(R.string.action_open_draw),
+                ui.str(R.string.action_open_whiteboard),
                 v -> startActivity(new Intent(this, DrawActivity.class)));
-        ui.add(controls, openDrawBtn, 10);
+        ui.add(controls, openDrawBtn, 8);
         ui.add(root, controls, 12);
         if (ui.isTv && !initialTvFocusDone) {
             initialTvFocusDone = true;
@@ -768,6 +798,64 @@ public final class MainActivity extends Activity {
             ctaIcon.setImageDrawable(ui.icon(R.drawable.ic_nav_cast, ui.ctaStartFg, 22));
             ctaLabel.setText(ui.str(starting ? R.string.status_starting : R.string.action_start_cast));
             ctaLabel.setTextColor(ui.ctaStartFg);
+        }
+        updateOverlayDrawButton();
+    }
+
+    private void updateOverlayDrawButton() {
+        if (overlayDrawBtn == null || overlayDrawIcon == null || overlayDrawLabel == null) return;
+        boolean on = DrawOverlayService.active;
+        overlayDrawBtn.setBackground(ui.rippleRounded(
+                on ? ui.accentSoft : ui.panelAlt,
+                on ? ui.accent : ui.controlBorder,
+                on ? 1.5f : 1.2f, 12));
+        int tint = on ? ui.accentOnSoft : ui.fg;
+        overlayDrawIcon.setImageDrawable(ui.icon(R.drawable.ic_brush, tint, 20));
+        overlayDrawLabel.setTextColor(tint);
+        overlayDrawLabel.setText(ui.str(on
+                ? R.string.action_overlay_draw_on : R.string.action_overlay_draw_off));
+    }
+
+    private void toggleOverlayDraw() {
+        if (DrawOverlayService.active) {
+            prefs.edit().putBoolean("overlay_auto", false).apply();
+            stopService(new Intent(this, DrawOverlayService.class));
+            handler.postDelayed(this::updateOverlayDrawButton, 120);
+            return;
+        }
+        if (!Settings.canDrawOverlays(this)) {
+            TextView msg = ui.text(ui.str(R.string.draw_overlay_perm_message), 14, ui.muted, false);
+            ui.createDialog(
+                    ui.str(R.string.draw_overlay_perm_title),
+                    msg,
+                    ui.str(R.string.draw_overlay_perm_grant),
+                    () -> {
+                        pendingOverlayStart = true;
+                        try {
+                            Intent i = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                    Uri.parse("package:" + getPackageName()));
+                            startActivity(i);
+                        } catch (Exception e) {
+                            pendingOverlayStart = false;
+                            Toast.makeText(this, ui.str(R.string.draw_overlay_perm_missing),
+                                    Toast.LENGTH_LONG).show();
+                        }
+                    },
+                    ui.str(R.string.cancel)
+            ).show();
+            return;
+        }
+        prefs.edit().putBoolean("overlay_auto", true).apply();
+        startOverlayService(DrawOverlayService.ACTION_SHOW);
+        Toast.makeText(this, ui.str(R.string.draw_overlay_started), Toast.LENGTH_SHORT).show();
+        handler.postDelayed(this::updateOverlayDrawButton, 120);
+    }
+
+    private void startOverlayService(String action) {
+        try {
+            startService(new Intent(this, DrawOverlayService.class).setAction(action));
+        } catch (Exception e) {
+            Toast.makeText(this, ui.str(R.string.draw_overlay_perm_missing), Toast.LENGTH_LONG).show();
         }
     }
 

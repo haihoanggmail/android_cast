@@ -28,6 +28,9 @@ final class DrawCanvasView extends View {
     private boolean eraserMode;
     private boolean drawing;
     private int boardColor = Color.WHITE;
+    private boolean showDrawBorder;
+    private int drawBorderColor = Color.parseColor("#2563EB");
+    private final Paint borderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private long lastVersion = -1;
     private List<DrawStore.Stroke> cachedStrokes = new ArrayList<>();
     private OnStrokeChangeListener listener;
@@ -43,6 +46,10 @@ final class DrawCanvasView extends View {
         erasePaint.setStrokeJoin(Paint.Join.ROUND);
         erasePaint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.CLEAR));
 
+        borderPaint.setStyle(Paint.Style.STROKE);
+        float density = context.getResources().getDisplayMetrics().density;
+        borderPaint.setStrokeWidth(Math.max(3f, 3.5f * density));
+
         setFocusable(false);
         setClickable(true);
     }
@@ -53,6 +60,12 @@ final class DrawCanvasView extends View {
 
     void setBoardColor(int color) {
         this.boardColor = color;
+        invalidate();
+    }
+
+    void setShowDrawBorder(boolean show, int color) {
+        this.showDrawBorder = show;
+        this.drawBorderColor = color;
         invalidate();
     }
 
@@ -116,19 +129,30 @@ final class DrawCanvasView extends View {
         super.onDraw(canvas);
         int w = getWidth();
         int h = getHeight();
-        canvas.drawColor(boardColor);
+        if (boardColor != Color.TRANSPARENT) {
+            canvas.drawColor(boardColor);
+        }
         if (w <= 0 || h <= 0) return;
 
-        int layer = canvas.saveLayer(0, 0, w, h, null);
-        for (DrawStore.Stroke s : cachedStrokes) {
-            drawPoints(canvas, s.points, w, h, s.color, s.width, s.eraser);
+        boolean hasActive = drawing && activePoints.size() >= 2;
+        if (!cachedStrokes.isEmpty() || hasActive) {
+            int layer = canvas.saveLayer(0, 0, w, h, null);
+            for (DrawStore.Stroke s : cachedStrokes) {
+                drawPoints(canvas, s.points, w, h, s.color, s.width, s.eraser);
+            }
+            if (hasActive) {
+                float[] arr = new float[activePoints.size()];
+                for (int i = 0; i < arr.length; i++) arr[i] = activePoints.get(i);
+                drawPoints(canvas, arr, w, h, currentColor, currentWidth, eraserMode);
+            }
+            canvas.restoreToCount(layer);
         }
-        if (drawing && activePoints.size() >= 2) {
-            float[] arr = new float[activePoints.size()];
-            for (int i = 0; i < arr.length; i++) arr[i] = activePoints.get(i);
-            drawPoints(canvas, arr, w, h, currentColor, currentWidth, eraserMode);
+
+        if (showDrawBorder) {
+            borderPaint.setColor(drawBorderColor);
+            float inset = borderPaint.getStrokeWidth() * 0.5f;
+            canvas.drawRect(inset, inset, w - inset, h - inset, borderPaint);
         }
-        canvas.restoreToCount(layer);
     }
 
     private void appendPoint(float rawX, float rawY) {
@@ -166,7 +190,7 @@ final class DrawCanvasView extends View {
     @Override public boolean onTouchEvent(MotionEvent event) {
         switch (event.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
-                getParent().requestDisallowInterceptTouchEvent(true);
+                if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(true);
                 activePoints.clear();
                 drawing = true;
                 appendPoint(event.getX(), event.getY());

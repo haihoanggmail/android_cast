@@ -147,6 +147,19 @@
     <string name="draw_size_l">Đậm</string>
     <string name="cd_draw_back">Quay lại màn hình chính</string>
     <string name="cd_draw_color">Chọn màu vẽ</string>
+    <string name="action_overlay_draw_off">Bật bút vẽ nổi (vẽ đè mọi app)</string>
+    <string name="action_overlay_draw_on">Bút vẽ nổi: ĐANG BẬT (bấm để tắt)</string>
+    <string name="action_open_whiteboard">Mở bảng vẽ trắng (trong app)</string>
+    <string name="notif_action_draw">Bút vẽ</string>
+    <string name="draw_overlay_started">Đã bật nút bút vẽ nổi — chạm biểu tượng bút để bật/tắt vẽ trên mọi app</string>
+    <string name="draw_overlay_perm_title">Cần quyền hiển thị trên ứng dụng khác</string>
+    <string name="draw_overlay_perm_message">Để vẽ trực tiếp lên Chrome hoặc bất kỳ ứng dụng nào khi đang chia sẻ màn hình, hãy bật quyền \"Hiển thị trên ứng dụng khác\" cho HACHIHI Cast. Khi tắt chế độ vẽ, bạn vẫn chạm và cuộn ứng dụng bình thường.</string>
+    <string name="draw_overlay_perm_grant">Mở cài đặt cấp quyền</string>
+    <string name="draw_overlay_perm_missing">Chưa cấp quyền hiển thị trên ứng dụng khác.</string>
+    <string name="cd_draw_overlay_toggle">Bật/tắt chế độ vẽ lên màn hình</string>
+    <string name="cd_draw_overlay_done">Xong — tắt chế độ vẽ để thao tác app</string>
+    <string name="cd_draw_overlay_size">Đổi nét vẽ</string>
+    <string name="cd_draw_overlay_close">Đóng nút bút vẽ nổi</string>
 
     <!-- LAN File Transfer Tab -->
     <string name="files_header_title">Truyền file LAN</string>

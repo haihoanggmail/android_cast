@@ -147,6 +147,19 @@
     <string name="draw_size_l">Bold</string>
     <string name="cd_draw_back">Back to home screen</string>
     <string name="cd_draw_color">Pick ink color</string>
+    <string name="action_overlay_draw_off">Enable floating pen (draw over apps)</string>
+    <string name="action_overlay_draw_on">Floating pen: ON (tap to turn off)</string>
+    <string name="action_open_whiteboard">Open whiteboard (in-app)</string>
+    <string name="notif_action_draw">Draw</string>
+    <string name="draw_overlay_started">Floating pen enabled — tap the pen bubble to toggle drawing over any app</string>
+    <string name="draw_overlay_perm_title">Overlay permission required</string>
+    <string name="draw_overlay_perm_message">To draw directly over Chrome or any app while sharing your screen, allow \"Display over other apps\" for HACHIHI Cast. When drawing is toggled off, touch passes straight through to the app underneath.</string>
+    <string name="draw_overlay_perm_grant">Open settings</string>
+    <string name="draw_overlay_perm_missing">Overlay permission has not been granted.</string>
+    <string name="cd_draw_overlay_toggle">Toggle drawing over screen</string>
+    <string name="cd_draw_overlay_done">Done — turn off drawing to use the app</string>
+    <string name="cd_draw_overlay_size">Change stroke width</string>
+    <string name="cd_draw_overlay_close">Close floating pen</string>
 
     <!-- LAN File Transfer Tab -->
     <string name="files_header_title">LAN File Transfer</string>

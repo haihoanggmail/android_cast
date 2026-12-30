@@ -6,6 +6,7 @@ import android.content.pm.ServiceInfo;
 import android.graphics.Point;
 import android.media.projection.MediaProjection;
 import android.os.*;
+import android.provider.Settings;
 import android.service.quicksettings.TileService;
 import android.view.WindowManager;
 import java.util.concurrent.*;
@@ -82,6 +83,9 @@ public final class CastService extends Service {
         PendingIntent open = PendingIntent.getActivity(
                 this, 1, new Intent(this, MainActivity.class),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        PendingIntent draw = PendingIntent.getService(
+                this, 3, new Intent(this, DrawOverlayService.class).setAction(DrawOverlayService.ACTION_TOGGLE_DRAW),
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         PendingIntent stop = PendingIntent.getService(
                 this, 2, new Intent(this, CastService.class).setAction(STOP),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
@@ -93,6 +97,7 @@ public final class CastService extends Service {
                 .setSmallIcon(R.drawable.ic_cast)
                 .setContentIntent(open)
                 .setOngoing(true)
+                .addAction(R.drawable.ic_brush, getString(R.string.notif_action_draw), draw)
                 .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Dừng / Stop", stop)
                 .build();
     }
@@ -134,6 +139,16 @@ public final class CastService extends Service {
             status = "WAITING";
             ready = true;
             idleSince = SystemClock.elapsedRealtime();
+            main.post(() -> {
+                if (!stopping && Settings.canDrawOverlays(this)
+                        && getSharedPreferences("ui", MODE_PRIVATE).getBoolean("overlay_auto", true)) {
+                    try {
+                        startService(new Intent(this, DrawOverlayService.class)
+                                .setAction(DrawOverlayService.ACTION_SHOW)
+                                .putExtra(DrawOverlayService.EXTRA_AUTO, true));
+                    } catch (Exception ignored) {}
+                }
+            });
             ticker = worker.scheduleWithFixedDelay(() -> {
                 if (stopping) return;
                 try {
@@ -207,6 +222,13 @@ public final class CastService extends Service {
         if (server != null) { server.stop(); server = null; }
         if (engine != null) { engine.close(); engine = null; }
         DrawStore.SHARED.resetForNewSession();
+        if (DrawOverlayService.autoStarted) {
+            main.post(() -> {
+                try {
+                    stopService(new Intent(this, DrawOverlayService.class));
+                } catch (Exception ignored) {}
+            });
+        }
         lan = null;
     }
 
